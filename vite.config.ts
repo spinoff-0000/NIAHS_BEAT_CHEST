@@ -6,4 +6,5 @@ export default defineConfig({
   server: {
     port: 5173,
   },
+  base: '/https://spinoff-0000.github.io/NIAHS_BEAT_CHEST/',
 });
