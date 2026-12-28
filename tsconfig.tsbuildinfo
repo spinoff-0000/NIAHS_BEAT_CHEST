@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/playhud.tsx","./src/components/rhythmcanvas.tsx","./src/components/youtubestage.tsx","./src/data/demosongs.ts","./src/types/rhythm.ts","./src/utils/osuparser.ts","./src/utils/synthmusic.ts","./src/utils/synthsfx.ts","./src/utils/titlebgm.ts","./src/utils/youtube.ts"],"version":"5.8.3"}
