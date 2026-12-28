@@ -1095,10 +1095,10 @@ body,
 
 .result-mascot-corner {
   position: absolute;
-  left: -26px;
-  bottom: -20px;
-  width: 118px;
-  height: 118px;
+  left: -54px;
+  bottom: -36px;
+  width: 224px;
+  height: 224px;
   pointer-events: none;
   z-index: 4;
 }
@@ -1769,10 +1769,10 @@ body,
   }
 
   .result-mascot-corner {
-    width: 72px;
-    height: 72px;
-    left: -10px;
-    bottom: -10px;
+    width: 132px;
+    height: 132px;
+    left: -18px;
+    bottom: -18px;
   }
 
   .result-grade {

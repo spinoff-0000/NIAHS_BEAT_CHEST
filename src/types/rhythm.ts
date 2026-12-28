@@ -58,8 +58,6 @@ export interface SongEntry {
   isCustom?: boolean;
 }
 
-export type NoteStyle = 'arrow-ring' | 'capsule';
-
 export interface GameSettings {
   scrollSpeed: number; // 1.0 ~ 4.0 (pixels/ms multiplier)
   offsetMs: number; // -300 ~ +300
@@ -68,7 +66,6 @@ export interface GameSettings {
   keyBindings: Record<KeyMode, string[]>;
   showBeatLines: boolean;
   gameWorldFx: boolean;
-  noteStyle: NoteStyle;
 }
 
 export interface PlayResult {
@@ -80,7 +77,7 @@ export interface PlayResult {
   accuracy: number; // 0 ~ 100
   maxCombo: number;
   counts: Record<JudgmentType, number>;
-  grade: 'S+' | 'S' | 'A' | 'B' | 'C' | 'D';
+  grade: 'H' | 'G' | 'F' | 'E' | 'D' | 'C' | 'B' | 'A';
   isFullCombo: boolean;
   isAllPerfect: boolean;
 }

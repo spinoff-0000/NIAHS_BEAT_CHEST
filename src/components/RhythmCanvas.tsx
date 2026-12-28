@@ -82,89 +82,15 @@ function getLaneColors(lanes: KeyMode): string[] {
   return ['#ff3b9a', '#b794f4', '#3df5ff', '#ffd166', '#ffd166', '#3df5ff', '#b794f4', '#ff3b9a'];
 }
 
-function getLaneArrowAngle(lane: number, lanes: KeyMode): number | null {
-  // Angles in radians: 0 = right, PI/2 = down, PI = left, -PI/2 = up
-  if (lanes === 4) {
-    return [Math.PI, Math.PI / 2, -Math.PI / 2, 0][lane] ?? 0;
-  }
-  if (lanes === 5) {
-    if (lane === 2) return null; // Center pad note (circle)
-    return [Math.PI, Math.PI / 2, 0, -Math.PI / 2, 0][lane] ?? 0;
-  }
-  if (lanes === 6) {
-    return [Math.PI, (Math.PI * 3) / 4, Math.PI / 2, -Math.PI / 2, Math.PI / 4, 0][lane] ?? 0;
-  }
-  return [
-    Math.PI,
-    (Math.PI * 3) / 4,
-    Math.PI / 2,
-    -Math.PI / 4,
-    (-Math.PI * 3) / 4,
-    -Math.PI / 2,
-    Math.PI / 4,
-    0,
-  ][lane] ?? 0;
-}
-
-function drawArrowRingNote(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  color: string,
-  angle: number | null,
-  isMissed: boolean,
-) {
-  const stroke = isMissed ? '#66627a' : color;
-  ctx.fillStyle = isMissed ? 'rgba(40, 36, 56, 0.7)' : 'rgba(20, 10, 34, 0.88)';
-  ctx.strokeStyle = stroke;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Inner bright ring
-  ctx.strokeStyle = isMissed ? 'rgba(255,255,255,0.15)' : 'rgba(255, 225, 245, 0.7)';
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius - 4, 0, Math.PI * 2);
-  ctx.stroke();
-
-  if (angle === null) {
-    ctx.fillStyle = stroke;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius * 0.36, 0, Math.PI * 2);
-    ctx.fill();
-    return;
-  }
-
-  // Crisp directional arrow inside the ring
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(angle);
-  ctx.strokeStyle = isMissed ? '#8d86a8' : '#ffe6f4';
-  ctx.lineWidth = 2.6;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  const s = radius * 0.48;
-  ctx.beginPath();
-  ctx.moveTo(-s, 0);
-  ctx.lineTo(s * 0.85, 0);
-  ctx.moveTo(s * 0.15, -s * 0.65);
-  ctx.lineTo(s * 0.85, 0);
-  ctx.lineTo(s * 0.15, s * 0.65);
-  ctx.stroke();
-  ctx.restore();
-}
-
 function computeGrade(acc: number): PlayResult['grade'] {
-  if (acc >= 98) return 'S+';
-  if (acc >= 93) return 'S';
-  if (acc >= 85) return 'A';
-  if (acc >= 75) return 'B';
-  if (acc >= 60) return 'C';
-  return 'D';
+  if (acc >= 98) return 'H';
+  if (acc >= 94) return 'G';
+  if (acc >= 88) return 'F';
+  if (acc >= 80) return 'E';
+  if (acc >= 72) return 'D';
+  if (acc >= 64) return 'C';
+  if (acc >= 55) return 'B';
+  return 'A';
 }
 
 export const RhythmCanvas = memo(function RhythmCanvas({
@@ -574,7 +500,6 @@ export const RhythmCanvas = memo(function RhythmCanvas({
       const effectiveTime = songClockMs - settingsRef.current.offsetMs;
       const pxPerMs = 0.24 * settingsRef.current.scrollSpeed;
       const gameWorldActive = settingsRef.current.gameWorldFx && combo >= 20;
-      const isArrowMode = settingsRef.current.noteStyle === 'arrow-ring';
       const bindings = settingsRef.current.keyBindings[lanes];
 
       for (let tIdx = 0; tIdx < targets.length; tIdx++) {
@@ -668,31 +593,17 @@ export const RhythmCanvas = memo(function RhythmCanvas({
           const globalLane = laneStart + i;
           const x = i * laneWidth + padX;
           const w = laneWidth - padX * 2;
-          const cx = i * laneWidth + laneWidth / 2;
           const pressed = pressedLanes[globalLane];
           const color = laneColors[globalLane];
 
-          if (isArrowMode) {
-            const radius = Math.min(22, Math.floor(w * 0.28));
-            ctx.strokeStyle = pressed ? '#ffffff' : `${color}88`;
-            ctx.lineWidth = pressed ? 3 : 2;
-            ctx.beginPath();
-            ctx.arc(cx, judgeY, radius, 0, Math.PI * 2);
-            ctx.stroke();
-            if (pressed) {
-              ctx.fillStyle = `${color}44`;
-              ctx.fill();
-            }
-          } else {
-            ctx.strokeStyle = pressed ? '#ffffff' : `${color}77`;
-            ctx.lineWidth = pressed ? 2.5 : 1.5;
-            ctx.beginPath();
-            ctx.roundRect(x, judgeY - noteHeight / 2, w, noteHeight, 6);
-            ctx.stroke();
-            if (pressed) {
-              ctx.fillStyle = `${color}44`;
-              ctx.fill();
-            }
+          ctx.strokeStyle = pressed ? '#ffffff' : `${color}77`;
+          ctx.lineWidth = pressed ? 2.5 : 1.5;
+          ctx.beginPath();
+          ctx.roundRect(x, judgeY - noteHeight / 2, w, noteHeight, 6);
+          ctx.stroke();
+          if (pressed) {
+            ctx.fillStyle = `${color}44`;
+            ctx.fill();
           }
         }
 
@@ -730,19 +641,12 @@ export const RhythmCanvas = memo(function RhythmCanvas({
 
             const drawHeadY = n.holding ? judgeY : headY;
             if (drawHeadY >= -noteHeight - 10 && drawHeadY <= height + noteHeight + 10) {
-              if (isArrowMode) {
-                const radius = Math.min(22, Math.floor(w * 0.28));
-                const cx = localIdx * laneWidth + laneWidth / 2;
-                const angle = getLaneArrowAngle(n.lane, lanes);
-                drawArrowRingNote(ctx, cx, drawHeadY, radius, color, angle, n.missed);
-              } else {
-                ctx.fillStyle = n.missed ? '#66627a' : color;
-                ctx.beginPath();
-                ctx.roundRect(x, drawHeadY - noteHeight / 2, w, noteHeight, 6);
-                ctx.fill();
-                ctx.fillStyle = 'rgba(255,255,255,0.45)';
-                ctx.fillRect(x + 4, drawHeadY - noteHeight / 2 + 3, w - 8, 4);
-              }
+              ctx.fillStyle = n.missed ? '#66627a' : color;
+              ctx.beginPath();
+              ctx.roundRect(x, drawHeadY - noteHeight / 2, w, noteHeight, 6);
+              ctx.fill();
+              ctx.fillStyle = 'rgba(255,255,255,0.45)';
+              ctx.fillRect(x + 4, drawHeadY - noteHeight / 2 + 3, w - 8, 4);
             }
           }
         } else if (laneStart === 0) {

@@ -61,7 +61,6 @@ const DEFAULT_SETTINGS: GameSettings = {
   },
   showBeatLines: true,
   gameWorldFx: true,
-  noteStyle: 'arrow-ring',
 };
 
 const STORAGE_SETTINGS_KEY = 'niah_rhythm_settings_v1';
@@ -116,7 +115,7 @@ export default function App() {
   const [settings, setSettings] = useState<GameSettings>(loadSettings);
   const [selectedSongId, setSelectedSongId] = useState<string>(BUILTIN_SONGS[0].id);
   const [selectedKeyMode, setSelectedKeyMode] = useState<KeyMode>(4);
-  const [selectedTier, setSelectedTier] = useState<DifficultyTier>('GOLD');
+  const [selectedTier, setSelectedTier] = useState<DifficultyTier>('DIAMOND');
   const [fetchedOsuMap, setFetchedOsuMap] = useState<Record<string, string>>({});
 
   // Sliding selection frame & momentum scroll refs for Track List
@@ -638,10 +637,12 @@ export default function App() {
 
   const resultEmoticonSrc = useMemo(() => {
     if (!lastResult) return assetUrl('images/emoticons/niah00.png');
-    if (lastResult.isFullCombo || lastResult.grade === 'S+' || lastResult.grade === 'S') {
+    if (lastResult.isFullCombo || lastResult.grade === 'H' || lastResult.grade === 'G') {
       return assetUrl('images/emoticons/niah04.png');
     }
-    if (lastResult.grade === 'A' || lastResult.grade === 'B') return assetUrl('images/emoticons/niah02.png');
+    if (lastResult.grade === 'F' || lastResult.grade === 'E' || lastResult.grade === 'D') {
+      return assetUrl('images/emoticons/niah02.png');
+    }
     return assetUrl('images/emoticons/niah06.png');
   }, [lastResult]);
 
@@ -673,13 +674,11 @@ export default function App() {
           />
         ))}
       </div>
-      {screen !== 'play' && (
-        <div className="bg-neon-art-title" aria-hidden="true">
-          <span className="line-top">NIAH&apos;S</span>
-          <span className="line-mid">BEAT</span>
-          <span className="line-bot">CHEST</span>
-        </div>
-      )}
+      <div className="bg-neon-art-title" aria-hidden="true">
+        <span className="line-top">NIAH&apos;S</span>
+        <span className="line-mid">BEAT</span>
+        <span className="line-bot">CHEST</span>
+      </div>
 
       {/* Top Bar */}
       <header className="top-nav">
@@ -1536,6 +1535,7 @@ export default function App() {
                 </div>
                 <div className="font-arcade result-grade" style={{ margin: 0, lineHeight: 1.05 }}>
                   {lastResult.grade}
+                  <span style={{ fontSize: '0.95rem', marginLeft: 5, letterSpacing: '0.08em', opacity: 0.85 }}>CUP</span>
                 </div>
               </div>
             </div>
@@ -1787,28 +1787,6 @@ export default function App() {
                   <div className={`niah-toggle-pill ${settings.gameWorldFx ? 'on' : ''}`}>
                     <div className="niah-toggle-knob" />
                   </div>
-                </div>
-              </div>
-
-              <div style={{ fontSize: '0.86rem' }}>
-                <div style={{ marginBottom: 6 }}>노트 스타일</div>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button
-                    type="button"
-                    className={`btn-arcade ${settings.noteStyle === 'arrow-ring' ? 'btn-primary' : ''}`}
-                    style={{ flex: 1, padding: '10px 12px', fontSize: '0.85rem' }}
-                    onClick={() => setSettings({ ...settings, noteStyle: 'arrow-ring' })}
-                  >
-                    원형 화살표 노트
-                  </button>
-                  <button
-                    type="button"
-                    className={`btn-arcade ${settings.noteStyle === 'capsule' ? 'btn-primary' : ''}`}
-                    style={{ flex: 1, padding: '10px 12px', fontSize: '0.85rem' }}
-                    onClick={() => setSettings({ ...settings, noteStyle: 'capsule' })}
-                  >
-                    캡슐 바 노트
-                  </button>
                 </div>
               </div>
 
