@@ -1549,7 +1549,6 @@ export default function App() {
                 </div>
                 <div className="font-arcade result-grade" style={{ margin: 0, lineHeight: 1.05 }}>
                   {lastResult.grade}
-                  <span style={{ fontSize: '0.95rem', marginLeft: 5, letterSpacing: '0.08em', opacity: 0.85 }}>CUP</span>
                 </div>
               </div>
             </div>
