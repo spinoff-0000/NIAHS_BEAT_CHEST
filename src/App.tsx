@@ -499,7 +499,7 @@ export default function App() {
         } else if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
           e.preventDefault();
           const mode = KEY_MODES[Number(e.key) - 1];
-          if (mode) {
+          if (mode === 4) {
             synthSfx.playUiClick();
             setSelectedKeyMode(mode);
           }
@@ -792,12 +792,12 @@ export default function App() {
                 <img src={assetUrl('images/emoticons/niah00.png')} alt="NiaH Chibi" className="title-chibi-figure" />
               </div>
 
-              {/* NiaH-inspired 4-lane circular arrow preview */}
+              {/* NiaH-inspired 4-lane capsule note preview */}
               <div className="arrow-preview-lanes" aria-hidden="true">
-                <div className="arrow-ring-chip" style={{ animationDelay: '0s' }}>←</div>
-                <div className="arrow-ring-chip" style={{ animationDelay: '0.48s', borderColor: '#3df5ff', color: '#cffbff' }}>↓</div>
-                <div className="arrow-ring-chip" style={{ animationDelay: '0.96s', borderColor: '#3df5ff', color: '#cffbff' }}>↑</div>
-                <div className="arrow-ring-chip" style={{ animationDelay: '1.44s' }}>→</div>
+                <div className="capsule-note-chip" style={{ animationDelay: '0s' }} />
+                <div className="capsule-note-chip cyan" style={{ animationDelay: '0.48s' }} />
+                <div className="capsule-note-chip cyan" style={{ animationDelay: '0.96s' }} />
+                <div className="capsule-note-chip" style={{ animationDelay: '1.44s' }} />
               </div>
 
               <div className="niah-watermark">NIAH</div>
@@ -904,9 +904,10 @@ export default function App() {
                   </button>
                   <button
                     type="button"
-                    className={`btn-arcade ${selectedKeyMode === 5 ? 'btn-primary' : ''}`}
-                    style={{ padding: '5px 2px', fontSize: '0.7rem', borderRadius: 8 }}
-                    onClick={() => { synthSfx.playUiClick(); setSelectedKeyMode(5); }}
+                    disabled
+                    title="현재 4키만 지원됩니다"
+                    className="btn-arcade"
+                    style={{ padding: '5px 2px', fontSize: '0.7rem', borderRadius: 8, opacity: 0.35, cursor: 'not-allowed', filter: 'grayscale(0.7)' }}
                   >
                     5키
                   </button>
@@ -929,17 +930,19 @@ export default function App() {
                   </button>
                   <button
                     type="button"
-                    className={`btn-arcade ${selectedKeyMode === 6 ? 'btn-primary' : ''}`}
-                    style={{ padding: '5px 2px', fontSize: '0.7rem', borderRadius: 8 }}
-                    onClick={() => { synthSfx.playUiClick(); setSelectedKeyMode(6); }}
+                    disabled
+                    title="현재 4키만 지원됩니다"
+                    className="btn-arcade"
+                    style={{ padding: '5px 2px', fontSize: '0.7rem', borderRadius: 8, opacity: 0.35, cursor: 'not-allowed', filter: 'grayscale(0.7)' }}
                   >
                     6키
                   </button>
                   <button
                     type="button"
-                    className={`btn-arcade ${selectedKeyMode === 8 ? 'btn-primary' : ''}`}
-                    style={{ padding: '5px 2px', fontSize: '0.7rem', borderRadius: 8 }}
-                    onClick={() => { synthSfx.playUiClick(); setSelectedKeyMode(8); }}
+                    disabled
+                    title="현재 4키만 지원됩니다"
+                    className="btn-arcade"
+                    style={{ padding: '5px 2px', fontSize: '0.7rem', borderRadius: 8, opacity: 0.35, cursor: 'not-allowed', filter: 'grayscale(0.7)' }}
                   >
                     8키
                   </button>
@@ -1197,20 +1200,31 @@ export default function App() {
               <div style={{ flexShrink: 0 }}>
                 <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginBottom: 8 }}>키 선택</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
-                  {KEY_MODES.map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      className={`btn-arcade ${selectedKeyMode === mode ? 'btn-primary' : ''}`}
-                      style={{ padding: '9px 6px', fontSize: '0.86rem', borderRadius: 10 }}
-                      onClick={() => {
-                        synthSfx.playUiClick();
-                        setSelectedKeyMode(mode);
-                      }}
-                    >
-                      {mode}키
-                    </button>
-                  ))}
+                  {KEY_MODES.map((mode) => {
+                    const isDisabled = mode !== 4;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        disabled={isDisabled}
+                        title={isDisabled ? '현재 4키만 지원됩니다' : undefined}
+                        className={`btn-arcade ${selectedKeyMode === mode ? 'btn-primary' : ''}`}
+                        style={{
+                          padding: '9px 6px',
+                          fontSize: '0.86rem',
+                          borderRadius: 10,
+                          ...(isDisabled ? { opacity: 0.35, cursor: 'not-allowed', filter: 'grayscale(0.7)' } : {}),
+                        }}
+                        onClick={() => {
+                          if (isDisabled) return;
+                          synthSfx.playUiClick();
+                          setSelectedKeyMode(mode);
+                        }}
+                      >
+                        {mode}키
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1795,20 +1809,31 @@ export default function App() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                   <span style={{ fontSize: '0.88rem', fontWeight: 700 }}>키 설정 (슬롯 클릭 후 원하는 키 입력)</span>
                   <div style={{ display: 'flex', gap: 6 }}>
-                    {KEY_MODES.map((mode) => (
-                      <button
-                        key={mode}
-                        type="button"
-                        className={`btn-arcade ${editingKeyMode === mode ? 'btn-primary' : ''}`}
-                        style={{ padding: '4px 10px', fontSize: '0.78rem', borderRadius: 8 }}
-                        onClick={() => {
-                          setListeningLane(null);
-                          setEditingKeyMode(mode);
-                        }}
-                      >
-                        {mode}K
-                      </button>
-                    ))}
+                    {KEY_MODES.map((mode) => {
+                      const isDisabled = mode !== 4;
+                      return (
+                        <button
+                          key={mode}
+                          type="button"
+                          disabled={isDisabled}
+                          title={isDisabled ? '현재 4키만 지원됩니다' : undefined}
+                          className={`btn-arcade ${editingKeyMode === mode ? 'btn-primary' : ''}`}
+                          style={{
+                            padding: '4px 10px',
+                            fontSize: '0.78rem',
+                            borderRadius: 8,
+                            ...(isDisabled ? { opacity: 0.35, cursor: 'not-allowed', filter: 'grayscale(0.7)' } : {}),
+                          }}
+                          onClick={() => {
+                            if (isDisabled) return;
+                            setListeningLane(null);
+                            setEditingKeyMode(mode);
+                          }}
+                        >
+                          {mode}K
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
