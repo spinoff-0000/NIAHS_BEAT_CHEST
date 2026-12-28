@@ -745,10 +745,10 @@ export default function App() {
               NIAH&apos;S BEAT CHEST — Beat(비트) + Chest(상자 · 담는 것)
             </div>
             <p style={{ color: 'var(--text-muted)', lineHeight: 1.78, fontSize: '1.05rem', maxWidth: 600, marginBottom: 32 }}>
-              이터널 리턴 &apos;니아(NiaH)&apos; 테마의 비영리 2차 창작 리듬게임 입니다.
+              이터널 리턴 &apos;니아(NiaH)&apos; 테마의 비영리·비공식 2차 창작 리듬게임입니다.
               <br />
-              공식 유튜브 임베드 재생을 사용하고 영상 출처를 명확하게 밝히고 있으며,
-              저작권 및 2차 창작 규정을 준수하였습니다.
+              공식 유튜브 임베드 재생과 출처 표기를 통해 2차 창작 가이드라인을 준수하고자 노력하였으며,
+              권리자의 요청이 있을 경우 즉시 수정 및 중단됩니다.
               <br />
               이 게임은 이터널 리턴의 공식 게임이 아니며, 팬메이드 게임임을 밝힙니다.
             </p>
