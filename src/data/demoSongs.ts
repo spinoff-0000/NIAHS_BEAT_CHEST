@@ -1,4 +1,5 @@
 import type { SongEntry } from '../types/rhythm';
+import { assetUrl } from '../utils/assetUrl';
 
 // Fallback 4K .osu chart (146 BPM) if tier-specific .osu files are unavailable
 function buildFallbackSachulChart(): string {
@@ -62,10 +63,10 @@ export const BUILTIN_SONGS: SongEntry[] = [
     bpm: 146,
     osuContent: DEFAULT_YT_SACHUL_OSU,
     tierOsuUrls: {
-      GOLD: '/charts/sachul/Easy/beatmap4711a3da4c58402ab54f12885a512df0.osu',
-      DIAMOND: '/charts/sachul/Medium/beatmapf819a74fddc64e1dafcdd51631d0e236.osu',
-      MITHRIL: '/charts/sachul/Hard/beatmap5e7141c86e6e4f6fa533de4504d87515.osu',
-      ETERNITY: '/charts/sachul/VeryHard/beatmapd91b18145bef4875b01aa809be82fc1c.osu',
+      GOLD: assetUrl('charts/sachul/Easy/beatmap4711a3da4c58402ab54f12885a512df0.osu'),
+      DIAMOND: assetUrl('charts/sachul/Medium/beatmapf819a74fddc64e1dafcdd51631d0e236.osu'),
+      MITHRIL: assetUrl('charts/sachul/Hard/beatmap5e7141c86e6e4f6fa533de4504d87515.osu'),
+      ETERNITY: assetUrl('charts/sachul/VeryHard/beatmapd91b18145bef4875b01aa809be82fc1c.osu'),
     },
     accentColor: '#ff3b9a',
   },

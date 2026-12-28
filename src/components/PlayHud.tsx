@@ -1,6 +1,7 @@
 import { memo, useSyncExternalStore } from 'react';
 import { Pause, Play } from 'lucide-react';
 import type { LiveHudState } from './RhythmCanvas';
+import { assetUrl } from '../utils/assetUrl';
 
 const INITIAL_HUD: LiveHudState = {
   score: 0,
@@ -50,13 +51,13 @@ function getNiahMoodText(hud: LiveHudState): string {
 function getNiahEmoticonSrc(hud: LiveHudState): string {
   if (hud.lastJudgment === 'MISS') {
     return hud.counts.MISS >= 6 && hud.combo === 0
-      ? '/images/emoticons/niah06.png'
-      : '/images/emoticons/niah01.png';
+      ? assetUrl('images/emoticons/niah06.png')
+      : assetUrl('images/emoticons/niah01.png');
   }
-  if (hud.gameWorldActive) return '/images/emoticons/niah05.png';
-  if (hud.combo >= 10) return '/images/emoticons/niah02.png';
-  if (hud.lastJudgment === 'GOOD') return '/images/emoticons/niah03.png';
-  return '/images/emoticons/niah00.png';
+  if (hud.gameWorldActive) return assetUrl('images/emoticons/niah05.png');
+  if (hud.combo >= 10) return assetUrl('images/emoticons/niah02.png');
+  if (hud.lastJudgment === 'GOOD') return assetUrl('images/emoticons/niah03.png');
+  return assetUrl('images/emoticons/niah00.png');
 }
 
 export const DesktopPlayHudCard = memo(function DesktopPlayHudCard({

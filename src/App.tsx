@@ -16,6 +16,7 @@ import { BUILTIN_SONGS } from './data/demoSongs';
 import { adaptChartForModeAndTier, parseOsuChart } from './utils/osuParser';
 import { synthSfx } from './utils/synthSfx';
 import { titleBgm } from './utils/titleBgm';
+import { assetUrl } from './utils/assetUrl';
 import { RhythmCanvas } from './components/RhythmCanvas';
 import {
   CanvasHudOverlay,
@@ -636,12 +637,12 @@ export default function App() {
   }, [ytController]);
 
   const resultEmoticonSrc = useMemo(() => {
-    if (!lastResult) return '/images/emoticons/niah00.png';
+    if (!lastResult) return assetUrl('images/emoticons/niah00.png');
     if (lastResult.isFullCombo || lastResult.grade === 'S+' || lastResult.grade === 'S') {
-      return '/images/emoticons/niah04.png';
+      return assetUrl('images/emoticons/niah04.png');
     }
-    if (lastResult.grade === 'A' || lastResult.grade === 'B') return '/images/emoticons/niah02.png';
-    return '/images/emoticons/niah06.png';
+    if (lastResult.grade === 'A' || lastResult.grade === 'B') return assetUrl('images/emoticons/niah02.png');
+    return assetUrl('images/emoticons/niah06.png');
   }, [lastResult]);
 
   return (
@@ -692,7 +693,7 @@ export default function App() {
           }}
         >
           <div className="brand-chip" aria-hidden="true">
-            <img src="/favicon.svg" alt="NBC" style={{ width: '100%', height: '100%', display: 'block' }} />
+            <img src={assetUrl('favicon.svg')} alt="NBC" style={{ width: '100%', height: '100%', display: 'block' }} />
           </div>
           <div>
             <div className="brand-title-row">
@@ -789,7 +790,7 @@ export default function App() {
               <div className="neon-speech-bar">&ldquo;뭘 봐, 허접아. 어서 스타트 눌러.&rdquo;</div>
               <div className="title-chibi-stage">
                 <div className="title-chibi-halo" aria-hidden="true" />
-                <img src="/images/emoticons/niah00.png" alt="NiaH Chibi" className="title-chibi-figure" />
+                <img src={assetUrl('images/emoticons/niah00.png')} alt="NiaH Chibi" className="title-chibi-figure" />
               </div>
 
               {/* NiaH-inspired 4-lane circular arrow preview */}

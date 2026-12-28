@@ -1,4 +1,9 @@
-const TITLE_BGM_TRACKS = ['/sounds/title01.mp3', '/sounds/title02.mp3'] as const;
+import { assetUrl } from './assetUrl';
+
+const TITLE_BGM_TRACKS = [
+  assetUrl('sounds/title01.mp3'),
+  assetUrl('sounds/title02.mp3'),
+] as const;
 
 /**
  * Manages continuous random-loop Title BGM playback with smooth volume ducking
