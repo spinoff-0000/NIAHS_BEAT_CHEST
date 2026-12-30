@@ -413,21 +413,20 @@ export const RhythmCanvas = memo(function RhythmCanvas({
       const ytReadyToAdvance =
         !isYoutubeMode ||
         ytEndedAfterStart ||
-        (ytStatusRef.current === 'playing' &&
-          (ytStartedPlayback || (ytCtrlRef.current !== null && ytCtrlRef.current.getCurrentTime() >= 0)));
+        ytStatusRef.current === 'playing';
 
       const running = isStartedRef.current && !isPausedRef.current && ytReadyToAdvance;
 
       if (running) {
-        if (isYoutubeMode && ytCtrlRef.current) {
+        if (isYoutubeMode) {
           if (!ytStartedPlayback) {
-            songClockMs = ytCtrlRef.current.getCurrentTime() * 1000;
+            songClockMs = (ytCtrlRef.current?.getCurrentTime() ?? 0) * 1000;
             ytStartedPlayback = true;
           } else {
             songClockMs += dt;
           }
           // Smoothed drift correction every 180ms to stay locked with YouTube even after lag spikes
-          if (!ytEndedAfterStart && nowPerf - lastYtSyncCheckTs > 180) {
+          if (!ytEndedAfterStart && ytCtrlRef.current && nowPerf - lastYtSyncCheckTs > 180) {
             lastYtSyncCheckTs = nowPerf;
             const ytMs = ytCtrlRef.current.getCurrentTime() * 1000;
             const drift = ytMs - songClockMs;

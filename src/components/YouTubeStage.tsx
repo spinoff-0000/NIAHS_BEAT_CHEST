@@ -162,6 +162,10 @@ export const YouTubeStage = memo(function YouTubeStage({
   const initialVideoIdRef = useRef(videoId);
   const activeVideoIdRef = useRef(videoId);
   const playerReadyRef = useRef(false);
+  const iframeLoadedRef = useRef(false);
+  const onIframeLoadRef = useRef<(() => void) | null>(null);
+  const lastKnownTimeRef = useRef(0);
+  const lastKnownDurRef = useRef(0);
   const mutedRef = useRef(startMuted);
   const volumeRef = useRef(volume);
   const adHintRef = useRef(false);
@@ -187,23 +191,117 @@ export const YouTubeStage = memo(function YouTubeStage({
     }
 
     let cancelled = false;
-    let rafId = 0;
+    let apiReady = false;
+    let initialized = false;
     statusCbRef.current('loading');
+
+    const sendCommand = (func: string, args: unknown[] = []) => {
+      try {
+        iframeRef.current?.contentWindow?.postMessage(
+          JSON.stringify({ event: 'command', func, args }),
+          '*',
+        );
+      } catch {
+        // Ignore postMessage errors
+      }
+    };
+
+    const ensureFallbackController = () => {
+      if (playerReadyRef.current) return;
+      ctrlCbRef.current({
+        play: () => sendCommand('playVideo'),
+        pause: () => sendCommand('pauseVideo'),
+        mute: () => {
+          mutedRef.current = true;
+          sendCommand('mute');
+        },
+        unMute: () => {
+          mutedRef.current = false;
+          sendCommand('unMute');
+          sendCommand('setVolume', [volumeRef.current]);
+        },
+        loadVideo: (nextId: string) => {
+          if (!nextId) return;
+          activeVideoIdRef.current = nextId;
+          adHintRef.current = false;
+          if (autoplayRef.current) {
+            sendCommand('loadVideoById', [nextId]);
+          } else {
+            sendCommand('cueVideoById', [nextId]);
+          }
+        },
+        seekTo: (sec: number) => sendCommand('seekTo', [sec, true]),
+        setVolume: (vol: number) => sendCommand('setVolume', [vol]),
+        getCurrentTime: () => lastKnownTimeRef.current,
+        getDuration: () => lastKnownDurRef.current,
+      });
+    };
+
+    const handleStateUpdate = (stateCode: number, dur: number) => {
+      const exp = expectedDurRef.current;
+      if (stateCode === 1) {
+        const durationMismatch = Boolean(exp && exp > 35 && dur > 0 && Math.abs(dur - exp) > 8 && dur <= 45);
+        if (adHintRef.current || durationMismatch) {
+          statusCbRef.current('ad_suspected', '광고 재생 중입니다. 광고 종료 후 본 영상으로 전환됩니다.');
+        } else {
+          ensureFallbackController();
+          statusCbRef.current('playing');
+        }
+      } else if (stateCode === 2) {
+        statusCbRef.current('paused');
+      } else if (stateCode === 3) {
+        statusCbRef.current('buffering');
+      } else if (stateCode === 0) {
+        if (adHintRef.current) {
+          adHintRef.current = false;
+          statusCbRef.current('buffering');
+        } else if (loopRef.current) {
+          if (playerRef.current) {
+            playerRef.current.seekTo(0, true);
+            playerRef.current.playVideo();
+          } else {
+            sendCommand('seekTo', [0, true]);
+            sendCommand('playVideo');
+          }
+        } else {
+          statusCbRef.current('ended');
+        }
+      }
+    };
 
     const handleMessage = (event: MessageEvent) => {
       if (typeof event.data !== 'string') return;
       if (!event.origin.includes('youtube.com')) return;
+      if (iframeRef.current?.contentWindow && event.source !== iframeRef.current.contentWindow) return;
       try {
         const parsed = JSON.parse(event.data) as {
           event?: string;
-          info?: { isAdPlaying?: boolean };
+          info?: {
+            isAdPlaying?: boolean;
+            playerState?: number;
+            currentTime?: number;
+            duration?: number;
+          } | number;
         };
-        if (parsed.event === 'infoDelivery' && parsed.info && typeof parsed.info.isAdPlaying === 'boolean') {
-          const prev = adHintRef.current;
-          adHintRef.current = parsed.info.isAdPlaying;
-          if (parsed.info.isAdPlaying && !prev) {
-            statusCbRef.current('ad_suspected', '유튜브 광고 재생이 감지되었습니다.');
+        if (parsed.event === 'infoDelivery' && parsed.info && typeof parsed.info === 'object') {
+          if (typeof parsed.info.currentTime === 'number') {
+            lastKnownTimeRef.current = parsed.info.currentTime;
           }
+          if (typeof parsed.info.duration === 'number') {
+            lastKnownDurRef.current = parsed.info.duration;
+          }
+          if (typeof parsed.info.isAdPlaying === 'boolean') {
+            const prev = adHintRef.current;
+            adHintRef.current = parsed.info.isAdPlaying;
+            if (parsed.info.isAdPlaying && !prev) {
+              statusCbRef.current('ad_suspected', '유튜브 광고 재생이 감지되었습니다.');
+            }
+          }
+          if (typeof parsed.info.playerState === 'number') {
+            handleStateUpdate(parsed.info.playerState, lastKnownDurRef.current);
+          }
+        } else if (parsed.event === 'onStateChange' && typeof parsed.info === 'number') {
+          handleStateUpdate(parsed.info, lastKnownDurRef.current);
         }
       } catch {
         // Ignore non-JSON iframe messages
@@ -212,141 +310,133 @@ export const YouTubeStage = memo(function YouTubeStage({
 
     window.addEventListener('message', handleMessage);
 
-    void loadYouTubeIframeApi().then(() => {
-      if (cancelled) return;
-      rafId = requestAnimationFrame(() => {
-        if (cancelled || !iframeRef.current || !window.YT?.Player) return;
+    const tryInitPlayer = () => {
+      if (cancelled || initialized || !apiReady || !iframeLoadedRef.current || !iframeRef.current || !window.YT?.Player) {
+        return;
+      }
+      initialized = true;
 
-        // Attach YT.Player to the React-managed <iframe> without overriding videoId/width/height
-        const player = new window.YT.Player(iframeRef.current, {
-          events: {
-            onReady: (e) => {
-              if (cancelled) return;
-              playerRef.current = e.target;
-              playerReadyRef.current = true;
-              if (mutedRef.current) {
-                e.target.mute?.();
+      try {
+        iframeRef.current.contentWindow?.postMessage(
+          JSON.stringify({ event: 'listening', id: `yt-player-${playerDomId}`, channel: 'widget' }),
+          '*',
+        );
+      } catch {
+        // Ignore handshake errors
+      }
+
+      // Attach YT.Player only after both API script and React-managed <iframe> have loaded
+      const player = new window.YT.Player(iframeRef.current, {
+        events: {
+          onReady: (e) => {
+            if (cancelled) return;
+            playerRef.current = e.target;
+            playerReadyRef.current = true;
+            if (mutedRef.current) {
+              e.target.mute?.();
+            } else {
+              e.target.unMute();
+              e.target.setVolume(volumeRef.current);
+            }
+            forceQuality360p(e.target);
+            disableCaptions(e.target);
+            if (activeVideoIdRef.current && activeVideoIdRef.current !== initialVideoIdRef.current) {
+              if (autoplayRef.current) {
+                e.target.loadVideoById?.(activeVideoIdRef.current);
               } else {
-                e.target.unMute();
-                e.target.setVolume(volumeRef.current);
+                e.target.cueVideoById?.(activeVideoIdRef.current);
               }
-              forceQuality360p(e.target);
-              disableCaptions(e.target);
-              if (activeVideoIdRef.current && activeVideoIdRef.current !== initialVideoIdRef.current) {
-                if (autoplayRef.current) {
-                  e.target.loadVideoById?.(activeVideoIdRef.current);
-                } else {
-                  e.target.cueVideoById?.(activeVideoIdRef.current);
-                }
-              } else if (autoplayRef.current) {
-                e.target.playVideo();
-              }
-              ctrlCbRef.current({
-                play: () => {
-                  if (mutedRef.current) {
-                    e.target.mute?.();
-                  } else {
-                    e.target.unMute();
-                    e.target.setVolume(volumeRef.current);
-                  }
-                  e.target.playVideo();
-                },
-                pause: () => e.target.pauseVideo(),
-                mute: () => {
-                  mutedRef.current = true;
+            } else if (autoplayRef.current) {
+              e.target.playVideo();
+            }
+            ctrlCbRef.current({
+              play: () => {
+                if (mutedRef.current) {
                   e.target.mute?.();
-                },
-                unMute: () => {
-                  mutedRef.current = false;
+                } else {
                   e.target.unMute();
                   e.target.setVolume(volumeRef.current);
-                },
-                loadVideo: (nextId: string) => {
-                  if (!nextId) return;
-                  activeVideoIdRef.current = nextId;
-                  adHintRef.current = false;
-                  if (mutedRef.current) {
-                    e.target.mute?.();
-                  } else {
-                    e.target.unMute();
-                    e.target.setVolume(volumeRef.current);
-                  }
-                  if (autoplayRef.current) {
-                    e.target.loadVideoById?.(nextId);
-                    e.target.playVideo();
-                  } else {
-                    e.target.cueVideoById?.(nextId);
-                  }
-                },
-                seekTo: (sec: number) => e.target.seekTo(sec, true),
-                setVolume: (vol: number) => e.target.setVolume(vol),
-                getCurrentTime: () => e.target.getCurrentTime() || 0,
-                getDuration: () => e.target.getDuration() || 0,
-              });
-              statusCbRef.current('loading');
-            },
-            onApiChange: (e) => {
-              if (cancelled) return;
-              forceQuality360p(e.target);
-              disableCaptions(e.target);
-            },
-            onPlaybackQualityChange: (e) => {
-              if (cancelled) return;
-              if (e.data !== 'medium') {
-                forceQuality360p(e.target);
-              }
-            },
-            onStateChange: (e) => {
-              if (cancelled) return;
-              const YTState = window.YT?.PlayerState;
-              const dur = e.target.getDuration() || 0;
-              const exp = expectedDurRef.current;
-
-              if (e.data === YTState?.PLAYING) {
-                forceQuality360p(e.target);
-                disableCaptions(e.target);
-                window.setTimeout(() => {
-                  if (!cancelled) disableCaptions(e.target);
-                }, 600);
-                const durationMismatch = Boolean(exp && exp > 35 && dur > 0 && Math.abs(dur - exp) > 8 && dur <= 45);
-                if (adHintRef.current || durationMismatch) {
-                  statusCbRef.current('ad_suspected', '광고 재생 중입니다. 광고 종료 후 본 영상으로 전환됩니다.');
+                }
+                e.target.playVideo();
+              },
+              pause: () => e.target.pauseVideo(),
+              mute: () => {
+                mutedRef.current = true;
+                e.target.mute?.();
+              },
+              unMute: () => {
+                mutedRef.current = false;
+                e.target.unMute();
+                e.target.setVolume(volumeRef.current);
+              },
+              loadVideo: (nextId: string) => {
+                if (!nextId) return;
+                activeVideoIdRef.current = nextId;
+                adHintRef.current = false;
+                if (mutedRef.current) {
+                  e.target.mute?.();
                 } else {
-                  statusCbRef.current('playing');
+                  e.target.unMute();
+                  e.target.setVolume(volumeRef.current);
                 }
-              } else if (e.data === YTState?.PAUSED) {
-                statusCbRef.current('paused');
-              } else if (e.data === YTState?.BUFFERING || e.data === YTState?.CUED) {
-                forceQuality360p(e.target);
-                if (e.data === YTState?.BUFFERING) {
-                  statusCbRef.current('buffering');
-                }
-              } else if (e.data === YTState?.ENDED) {
-                if (adHintRef.current) {
-                  adHintRef.current = false;
-                  statusCbRef.current('buffering');
-                } else if (loopRef.current) {
-                  e.target.seekTo(0, true);
+                if (autoplayRef.current) {
+                  e.target.loadVideoById?.(nextId);
                   e.target.playVideo();
                 } else {
-                  statusCbRef.current('ended');
+                  e.target.cueVideoById?.(nextId);
                 }
-              }
-            },
-            onError: (e) => {
-              if (cancelled) return;
-              statusCbRef.current('error', mapYtErrorCode(e.data));
-            },
+              },
+              seekTo: (sec: number) => e.target.seekTo(sec, true),
+              setVolume: (vol: number) => e.target.setVolume(vol),
+              getCurrentTime: () => e.target.getCurrentTime() || lastKnownTimeRef.current || 0,
+              getDuration: () => e.target.getDuration() || lastKnownDurRef.current || 0,
+            });
+            statusCbRef.current('loading');
           },
-        });
-
-        playerRef.current = player;
+          onApiChange: (e) => {
+            if (cancelled) return;
+            forceQuality360p(e.target);
+            disableCaptions(e.target);
+          },
+          onPlaybackQualityChange: (e) => {
+            if (cancelled) return;
+            if (e.data !== 'medium') {
+              forceQuality360p(e.target);
+            }
+          },
+          onStateChange: (e) => {
+            if (cancelled) return;
+            const dur = e.target.getDuration() || lastKnownDurRef.current || 0;
+            if (e.data === window.YT?.PlayerState?.PLAYING) {
+              forceQuality360p(e.target);
+              disableCaptions(e.target);
+              window.setTimeout(() => {
+                if (!cancelled) disableCaptions(e.target);
+              }, 600);
+            }
+            handleStateUpdate(e.data, dur);
+          },
+          onError: (e) => {
+            if (cancelled) return;
+            statusCbRef.current('error', mapYtErrorCode(e.data));
+          },
+        },
       });
+
+      playerRef.current = player;
+    };
+
+    onIframeLoadRef.current = tryInitPlayer;
+
+    void loadYouTubeIframeApi().then(() => {
+      if (cancelled) return;
+      apiReady = true;
+      tryInitPlayer();
     });
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(rafId);
+      onIframeLoadRef.current = null;
       window.removeEventListener('message', handleMessage);
       ctrlCbRef.current(null);
       playerReadyRef.current = false;
@@ -409,6 +499,10 @@ export const YouTubeStage = memo(function YouTubeStage({
             ref={iframeRef}
             src={`https://www.youtube.com/embed/${initialId}?${embedParams.toString()}`}
             title="YouTube BGA Player"
+            onLoad={() => {
+              iframeLoadedRef.current = true;
+              onIframeLoadRef.current?.();
+            }}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             style={{
