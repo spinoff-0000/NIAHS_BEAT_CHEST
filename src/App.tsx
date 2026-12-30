@@ -12,8 +12,6 @@ import {
   Star,
   Tv,
   User,
-  Volume2,
-  VolumeX,
 } from 'lucide-react';
 import { BUILTIN_SONGS } from './data/demoSongs';
 import { CHANNEL_AVATARS } from './data/youtubeTracks';
@@ -173,7 +171,6 @@ export default function App() {
   const [previewVideoId, setPreviewVideoId] = useState<string>('');
   const [previewController, setPreviewController] = useState<YouTubePlayerController | null>(null);
   const [previewPlaying, setPreviewPlaying] = useState(false);
-  const [previewMuted, setPreviewMuted] = useState(true);
 
   // Gameplay state
   const [ytController, setYtController] = useState<YouTubePlayerController | null>(null);
@@ -529,17 +526,6 @@ export default function App() {
       }
 
       if (screen === 'select') {
-        if (
-          previewMuted &&
-          previewController &&
-          !['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'CapsLock', 'Escape'].includes(e.key)
-        ) {
-          previewController.unMute();
-          previewController.setVolume(settings.youtubeVolume);
-          previewController.play();
-          setPreviewMuted(false);
-          setPreviewPlaying(true);
-        }
         if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') {
           e.preventDefault();
           const idx = allSongs.findIndex((s) => s.id === selectedSongId);
@@ -593,18 +579,6 @@ export default function App() {
           synthSfx.playUiClick();
           navigateWithCushion('title', 'RETURNING TO TITLE...', 420);
         }
-        return;
-      }
-
-      if (
-        screen === 'play' &&
-        !isPaused &&
-        !isStarted &&
-        selectedSong.youtubeId &&
-        !['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'CapsLock', 'Escape'].includes(e.key)
-      ) {
-        e.preventDefault();
-        handleManualPlayStart();
         return;
       }
 
@@ -679,13 +653,18 @@ export default function App() {
     }));
   }, []);
 
-  const handleYtStatusChange = useCallback((status: YouTubePlayStatus, detail?: string) => {
-    setYtStatus(status);
-    setYtStatusDetail(detail ?? '');
-    if (status === 'ad_suspected') {
-      setIsStarted(false);
-    }
-  }, []);
+  const handleYtStatusChange = useCallback(
+    (status: YouTubePlayStatus, detail?: string) => {
+      setYtStatus(status);
+      setYtStatusDetail(detail ?? '');
+      if (status === 'playing' && !isPaused) {
+        setIsStarted(true);
+      } else if (status === 'ad_suspected') {
+        setIsStarted(false);
+      }
+    },
+    [isPaused],
+  );
 
   const getYtStatusLabel = (status: YouTubePlayStatus, detail: string) => {
     switch (status) {
@@ -916,9 +895,9 @@ export default function App() {
                     videoId={previewVideoId}
                     volume={settings.youtubeVolume}
                     expectedDurationSec={selectedSong.expectedDurationSec}
-                    autoplay
+                    autoplay={false}
                     loop
-                    startMuted
+                    showControls
                     onStatusChange={(st) => setPreviewPlaying(st === 'playing')}
                     onControllerReady={setPreviewController}
                   />
@@ -938,67 +917,11 @@ export default function App() {
             </div>
 
             <div className="mobile-select-meta">
-              <div
-                className="glass-panel"
-                style={{
-                  padding: '8px 10px',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 8,
-                  minWidth: 0,
-                }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <div
-                    style={{
-                      fontWeight: 800,
-                      fontSize: '0.78rem',
-                      lineHeight: 1.3,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {selectedSong.videoTitle}
-                  </div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--neon-cyan)', marginTop: 4 }}>
-                    {selectedSong.channelName}
-                  </div>
+              <div className="glass-panel" style={{ padding: '8px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <div style={{ fontWeight: 800, fontSize: '0.78rem', lineHeight: 1.3 }}>{selectedSong.videoTitle}</div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--neon-cyan)', marginTop: 4 }}>
+                  {selectedSong.channelName}
                 </div>
-                {selectedSong.youtubeId && (
-                  <button
-                    type="button"
-                    aria-label={previewMuted ? '소리 켜기' : '소리 끄기'}
-                    className={`btn-arcade ${!previewMuted ? 'btn-primary' : ''}`}
-                    style={{
-                      padding: '6px 9px',
-                      fontSize: '0.7rem',
-                      borderRadius: 8,
-                      flexShrink: 0,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                    }}
-                    onClick={() => {
-                      if (!previewController) return;
-                      synthSfx.playUiClick();
-                      if (previewMuted) {
-                        previewController.unMute();
-                        previewController.setVolume(settings.youtubeVolume);
-                        previewController.play();
-                        setPreviewMuted(false);
-                        setPreviewPlaying(true);
-                      } else {
-                        previewController.mute();
-                        setPreviewMuted(true);
-                      }
-                    }}
-                  >
-                    {previewMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-                    <span>{previewMuted ? 'OFF' : 'ON'}</span>
-                  </button>
-                )}
               </div>
               <div className="track-desc-box mobile-desc-clamp">
                 {selectedSong.videoDescription}
@@ -1406,9 +1329,9 @@ export default function App() {
                       videoId={previewVideoId}
                       volume={settings.youtubeVolume}
                       expectedDurationSec={selectedSong.expectedDurationSec}
-                      autoplay
+                      autoplay={false}
                       loop
-                      startMuted
+                      showControls
                       onStatusChange={(st) => setPreviewPlaying(st === 'playing')}
                       onControllerReady={setPreviewController}
                     />
@@ -1432,52 +1355,26 @@ export default function App() {
               {selectedSong.youtubeId && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                   <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                    {previewPlaying
-                      ? previewMuted
-                        ? '무음 자동 재생 중 (아무 키나 누르면 소리 켜짐)'
-                        : '미리보기 재생 중 (소리 켜짐)'
-                      : '미리보기 대기 중'}
+                    {previewPlaying ? '미리보기 재생 중' : '영상의 재생 버튼을 눌러 미리듣기'}
                   </span>
-                  <div style={{ display: 'flex', gap: 6 }}>
-                    <button
-                      type="button"
-                      className={`btn-arcade ${previewMuted ? 'btn-primary' : ''}`}
-                      style={{ padding: '5px 10px', fontSize: '0.76rem', borderRadius: 8 }}
-                      onClick={() => {
-                        if (!previewController) return;
-                        if (previewMuted) {
-                          previewController.unMute();
-                          previewController.setVolume(settings.youtubeVolume);
-                          previewController.play();
-                          setPreviewMuted(false);
-                          setPreviewPlaying(true);
-                        } else {
-                          previewController.mute();
-                          setPreviewMuted(true);
-                        }
-                      }}
-                    >
-                      {previewMuted ? '소리 켜기' : '음소거'}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-arcade"
-                      style={{ padding: '5px 10px', fontSize: '0.76rem', borderRadius: 8 }}
-                      onClick={() => {
-                        if (!previewController) return;
-                        if (previewPlaying) {
-                          previewController.pause();
-                          setPreviewPlaying(false);
-                        } else {
-                          previewController.play();
-                          setPreviewPlaying(true);
-                        }
-                      }}
-                    >
-                      {previewPlaying ? <Pause size={14} /> : <Play size={14} />}
-                      {previewPlaying ? '일시정지' : '재생'}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className="btn-arcade"
+                    style={{ padding: '5px 12px', fontSize: '0.78rem', borderRadius: 8 }}
+                    onClick={() => {
+                      if (!previewController) return;
+                      if (previewPlaying) {
+                        previewController.pause();
+                        setPreviewPlaying(false);
+                      } else {
+                        previewController.play();
+                        setPreviewPlaying(true);
+                      }
+                    }}
+                  >
+                    {previewPlaying ? <Pause size={14} /> : <Play size={14} />}
+                    {previewPlaying ? '일시정지' : '미리듣기 재생'}
+                  </button>
                 </div>
               )}
 
@@ -1586,6 +1483,7 @@ export default function App() {
               volume={settings.youtubeVolume}
               expectedDurationSec={selectedSong.expectedDurationSec}
               autoplay={false}
+              showControls
               onStatusChange={handleYtStatusChange}
               onControllerReady={setYtController}
             />
@@ -1596,7 +1494,7 @@ export default function App() {
             />
           </div>
 
-          <div className="portrait-lane-wrap" style={{ position: 'relative' }}>
+          <div className="portrait-lane-wrap">
             <RhythmCanvas
               key={`canvas-port-${selectedSong.id}-${playSessionKey}`}
               chart={parsedChart}
@@ -1609,29 +1507,9 @@ export default function App() {
               canvasClassName="portrait-canvas"
               onHudUpdate={hudStore.set}
               onFinish={handleFinish}
-              onRequestStart={handleManualPlayStart}
               onTogglePause={handleTogglePause}
               onAdjustOffset={handleAdjustOffset}
             />
-            {selectedSong.youtubeId && !isStarted && (
-              <button
-                type="button"
-                className="btn-arcade btn-primary"
-                style={{
-                  position: 'absolute',
-                  left: '50%',
-                  top: '56%',
-                  transform: 'translate(-50%, -50%)',
-                  padding: '12px 24px',
-                  fontSize: '0.96rem',
-                  zIndex: 10,
-                  boxShadow: '0 0 24px rgba(255, 59, 154, 0.7)',
-                }}
-                onClick={handleManualPlayStart}
-              >
-                <Play size={18} /> 게임 시작
-              </button>
-            )}
           </div>
 
           {isPaused && (
@@ -1664,7 +1542,7 @@ export default function App() {
 
       {/* SCREEN 3B: MOBILE LANDSCAPE SPLIT-LANE GAMEPLAY */}
       {screen === 'play' && isMobileViewport && !isPortrait && (
-        <main className="split-play-shell" style={{ position: 'relative' }}>
+        <main className="split-play-shell">
           <RhythmCanvas
             key={`canvas-split-${selectedSong.id}-${playSessionKey}`}
             chart={parsedChart}
@@ -1689,6 +1567,7 @@ export default function App() {
                   volume={settings.youtubeVolume}
                   expectedDurationSec={selectedSong.expectedDurationSec}
                   autoplay={false}
+                  showControls
                   onStatusChange={handleYtStatusChange}
                   onControllerReady={setYtController}
                 />
@@ -1696,29 +1575,9 @@ export default function App() {
             }
             onHudUpdate={hudStore.set}
             onFinish={handleFinish}
-            onRequestStart={handleManualPlayStart}
             onTogglePause={handleTogglePause}
             onAdjustOffset={handleAdjustOffset}
           />
-          {selectedSong.youtubeId && !isStarted && (
-            <button
-              type="button"
-              className="btn-arcade btn-primary"
-              style={{
-                position: 'absolute',
-                left: '14%',
-                top: '55%',
-                transform: 'translate(-50%, -50%)',
-                padding: '11px 18px',
-                fontSize: '0.88rem',
-                zIndex: 10,
-                boxShadow: '0 0 24px rgba(255, 59, 154, 0.7)',
-              }}
-              onClick={handleManualPlayStart}
-            >
-              <Play size={16} /> 게임 시작
-            </button>
-          )}
           {isPaused && (
             <div className="modal-backdrop">
               <div className="glass-panel" style={{ padding: 24, textAlign: 'center', minWidth: 260 }}>
@@ -1767,8 +1626,8 @@ export default function App() {
                 videoId={selectedSong.youtubeId}
                 volume={settings.youtubeVolume}
                 expectedDurationSec={selectedSong.expectedDurationSec}
-                autoplay
-                startMuted
+                autoplay={false}
+                showControls
                 onStatusChange={handleYtStatusChange}
                 onControllerReady={setYtController}
               />
@@ -1849,7 +1708,6 @@ export default function App() {
               isStarted={isStarted}
               onHudUpdate={hudStore.set}
               onFinish={handleFinish}
-              onRequestStart={handleManualPlayStart}
               onTogglePause={handleTogglePause}
               onAdjustOffset={handleAdjustOffset}
             />

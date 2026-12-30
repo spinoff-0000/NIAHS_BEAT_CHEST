@@ -271,8 +271,12 @@ export const YouTubeStage = memo(function YouTubeStage({
                     e.target.unMute();
                     e.target.setVolume(volumeRef.current);
                   }
-                  e.target.loadVideoById?.(nextId);
-                  e.target.playVideo();
+                  if (autoplayRef.current) {
+                    e.target.loadVideoById?.(nextId);
+                    e.target.playVideo();
+                  } else {
+                    e.target.cueVideoById?.(nextId);
+                  }
                 },
                 seekTo: (sec: number) => e.target.seekTo(sec, true),
                 setVolume: (vol: number) => e.target.setVolume(vol),

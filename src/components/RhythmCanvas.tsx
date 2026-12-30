@@ -658,28 +658,22 @@ export const RhythmCanvas = memo(function RhythmCanvas({
             }
           }
         }
-        if (isYoutubeMode && !isStartedRef.current && laneStart === 0) {
-          const pulse = 0.72 + Math.sin(nowPerf * 0.006) * 0.28;
+        if (isYoutubeMode && !ytStartedPlayback && laneStart === 0) {
+          const pulse = 0.76 + Math.sin(nowPerf * 0.005) * 0.24;
           ctx.save();
           ctx.fillStyle = 'rgba(10, 6, 20, 0.56)';
           ctx.fillRect(0, judgeY - 190, width, 92);
           ctx.globalAlpha = pulse;
           ctx.fillStyle = '#3df5ff';
-          ctx.font = '800 18px "Chakra Petch", "Noto Sans KR", sans-serif';
+          ctx.font = '800 18px "Noto Sans KR", "Chakra Petch", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('PRESS ANY KEY TO START', width / 2, judgeY - 154);
-          ctx.globalAlpha = 0.9;
+          ctx.fillText('영상을 재생하여 시작', width / 2, judgeY - 154);
+          ctx.globalAlpha = 0.88;
           ctx.fillStyle = '#f6f1ff';
           ctx.font = '500 12px "Noto Sans KR", sans-serif';
-          ctx.fillText('아무 키나 누르거나 터치하면 소리와 함께 시작합니다', width / 2, judgeY - 124);
+          ctx.fillText('유튜브 플레이어의 재생 버튼을 누르면 채보가 시작됩니다', width / 2, judgeY - 124);
           ctx.restore();
-        } else if (isYoutubeMode && !ytStartedPlayback && laneStart === 0) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-          ctx.font = '700 14px "Chakra Petch", "Noto Sans KR", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('유튜브 동기화 대기...', width / 2, judgeY * 0.45);
         }
 
         // Hit receptor buttons & key labels (hide key labels 3s after song start)
