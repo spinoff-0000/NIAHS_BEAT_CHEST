@@ -64,14 +64,10 @@ export const DesktopPlayHudCard = memo(function DesktopPlayHudCard({
   songTitle,
   songArtist,
   offsetMs,
-  onTogglePause,
-  onExit,
 }: {
   songTitle: string;
   songArtist: string;
   offsetMs: number;
-  onTogglePause: () => void;
-  onExit: () => void;
 }) {
   const hud = useLiveHud();
   const moodText = getNiahMoodText(hud);
@@ -131,15 +127,6 @@ export const DesktopPlayHudCard = memo(function DesktopPlayHudCard({
           <span>GR {hud.counts.GREAT}</span>
           <span>GD {hud.counts.GOOD}</span>
           <span>M {hud.counts.MISS}</span>
-        </div>
-
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button className="btn-arcade" style={{ flex: 1, padding: '8px 10px', fontSize: '0.84rem' }} onClick={onTogglePause}>
-            <Pause size={14} /> 일시정지
-          </button>
-          <button className="btn-arcade" style={{ padding: '8px 12px', fontSize: '0.84rem' }} onClick={onExit}>
-            나가기
-          </button>
         </div>
       </div>
 

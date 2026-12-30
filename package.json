@@ -8,6 +8,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "yt:meta": "node scripts/fetch-youtube-meta.mjs",
+    "charts:sync": "node scripts/sync-charts.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },

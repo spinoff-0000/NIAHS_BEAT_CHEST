@@ -9,10 +9,12 @@ import {
   Play,
   RotateCcw,
   Settings as SettingsIcon,
+  Star,
   Tv,
   User,
 } from 'lucide-react';
 import { BUILTIN_SONGS } from './data/demoSongs';
+import { CHANNEL_AVATARS } from './data/youtubeTracks';
 import { adaptChartForModeAndTier, parseOsuChart } from './utils/osuParser';
 import { synthSfx } from './utils/synthSfx';
 import { titleBgm } from './utils/titleBgm';
@@ -65,6 +67,7 @@ const DEFAULT_SETTINGS: GameSettings = {
 
 const STORAGE_SETTINGS_KEY = 'niah_rhythm_settings_v1';
 const STORAGE_NOTICE_DISMISSED_KEY = 'niah_notice_dismissed_v1';
+const STORAGE_FAVORITES_KEY = 'niah_favorite_songs_v1';
 
 const MOSAIC_COLORS = [
   'rgba(255, 59, 154, 0.36)',
@@ -114,6 +117,17 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('title');
   const [settings, setSettings] = useState<GameSettings>(loadSettings);
   const [selectedSongId, setSelectedSongId] = useState<string>(BUILTIN_SONGS[0].id);
+  const [selectedChannel, setSelectedChannel] = useState<string>('ALL');
+  const [sortMode, setSortMode] = useState<'title' | 'bpm' | 'duration'>('title');
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_FAVORITES_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
   const [selectedKeyMode, setSelectedKeyMode] = useState<KeyMode>(4);
   const [selectedTier, setSelectedTier] = useState<DifficultyTier>('DIAMOND');
   const [fetchedOsuMap, setFetchedOsuMap] = useState<Record<string, string>>({});
@@ -162,6 +176,7 @@ export default function App() {
   const [ytController, setYtController] = useState<YouTubePlayerController | null>(null);
   const [ytStatus, setYtStatus] = useState<YouTubePlayStatus>('idle');
   const [ytStatusDetail, setYtStatusDetail] = useState('');
+  const [ytReloadKey, setYtReloadKey] = useState(0);
   const [isStarted, setIsStarted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [playSessionKey, setPlaySessionKey] = useState(0);
@@ -248,9 +263,52 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleRebind, true);
   }, [showSettingsModal, listeningLane, editingKeyMode]);
 
-  const allSongs = BUILTIN_SONGS;
+  const availableChannels = useMemo(() => {
+    const set = new Set<string>();
+    for (const song of BUILTIN_SONGS) {
+      if (song.channelName) set.add(song.channelName);
+    }
+    return Array.from(set);
+  }, []);
+
+  const toggleFavorite = useCallback((songId: string) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(songId) ? prev.filter((id) => id !== songId) : [...prev, songId];
+      try {
+        localStorage.setItem(STORAGE_FAVORITES_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const allSongs = useMemo(() => {
+    const filtered =
+      selectedChannel === 'ALL'
+        ? BUILTIN_SONGS
+        : selectedChannel === 'FAV'
+          ? BUILTIN_SONGS.filter((s) => favoriteIds.includes(s.id))
+          : BUILTIN_SONGS.filter((s) => s.channelName === selectedChannel);
+
+    if (sortMode === 'bpm') {
+      return [...filtered].sort((a, b) => {
+        const aHas = a.tierOsuUrls ? 1 : 0;
+        const bHas = b.tierOsuUrls ? 1 : 0;
+        if (aHas !== bHas) return bHas - aHas;
+        return b.bpm - a.bpm || a.title.localeCompare(b.title, 'ko-KR');
+      });
+    }
+    if (sortMode === 'duration') {
+      return [...filtered].sort(
+        (a, b) => (a.expectedDurationSec ?? 0) - (b.expectedDurationSec ?? 0) || a.title.localeCompare(b.title, 'ko-KR'),
+      );
+    }
+    return filtered;
+  }, [selectedChannel, sortMode, favoriteIds]);
+
   const selectedSong = useMemo(
-    () => allSongs.find((s) => s.id === selectedSongId) ?? allSongs[0],
+    () => allSongs.find((s) => s.id === selectedSongId) ?? allSongs[0] ?? BUILTIN_SONGS[0],
     [allSongs, selectedSongId],
   );
 
@@ -294,25 +352,28 @@ export default function App() {
     [rawParsedChart, selectedKeyMode, selectedTier],
   );
 
-  // Update sliding selection frame position whenever selectedSongId or screen changes
+  // Update sliding selection frame position whenever selectedSongId, screen, or list order changes
   useEffect(() => {
     if (screen !== 'select' || isMobileViewport) return;
     const card = cardRefs.current[selectedSong.id];
-    if (!card) return;
+    if (!card) {
+      setSelectionRect((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
     setSelectionRect({
       top: card.offsetTop,
       height: card.offsetHeight,
       visible: true,
     });
     card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [screen, isMobileViewport, selectedSong.id]);
+  }, [screen, isMobileViewport, selectedSong.id, allSongs]);
 
   // Momentum wheel scroll for Track List
   const handleTrackListWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
     const el = trackListRef.current;
     if (!el || el.scrollHeight <= el.clientHeight) return;
     e.preventDefault();
-    wheelVelRef.current += e.deltaY * 0.35;
+    wheelVelRef.current = Math.max(-48, Math.min(48, wheelVelRef.current + e.deltaY * 0.26));
 
     if (wheelRafRef.current === null) {
       const step = () => {
@@ -322,7 +383,7 @@ export default function App() {
           return;
         }
         container.scrollTop += wheelVelRef.current;
-        wheelVelRef.current *= 0.9;
+        wheelVelRef.current *= 0.88;
         if (Math.abs(wheelVelRef.current) > 0.4) {
           wheelRafRef.current = requestAnimationFrame(step);
         } else {
@@ -600,7 +661,7 @@ export default function App() {
   const handleYtStatusChange = useCallback(
     (status: YouTubePlayStatus, detail?: string) => {
       setYtStatus(status);
-      if (detail) setYtStatusDetail(detail);
+      setYtStatusDetail(detail ?? '');
       if (status === 'playing' && !isPaused) {
         setIsStarted(true);
       } else if (status === 'ad_suspected') {
@@ -609,6 +670,28 @@ export default function App() {
     },
     [isPaused],
   );
+
+  const getYtStatusLabel = (status: YouTubePlayStatus, detail: string) => {
+    switch (status) {
+      case 'loading':
+        return detail || '영상 준비 중...';
+      case 'playing':
+        return '영상 재생 중';
+      case 'paused':
+        return '영상 일시정지 중';
+      case 'buffering':
+        return '영상 버퍼링 중...';
+      case 'ended':
+        return '영상 재생 종료';
+      case 'ad_suspected':
+        return detail || '광고 재생 중...';
+      case 'error':
+        return detail || '유튜브 플레이어 오류';
+      case 'idle':
+      default:
+        return detail || '영상 대기 중';
+    }
+  };
 
   const handleFinish = useCallback(
     (result: PlayResult) => {
@@ -623,12 +706,6 @@ export default function App() {
     },
     [navigateWithCushion, selectedSong.title, selectedSong.artist],
   );
-
-  const handleExitPlay = useCallback(() => {
-    ytController?.pause();
-    setIsStarted(false);
-    navigateWithCushion('select', 'RETURNING TO TRACK LIST...', 480);
-  }, [ytController, navigateWithCushion]);
 
   const handleManualPlayStart = useCallback(() => {
     ytController?.play();
@@ -995,12 +1072,112 @@ export default function App() {
       {screen === 'select' && !isMobileViewport && (
         <main className="select-layout screen-enter">
           <section className="glass-panel" style={{ padding: 28 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 10 }}>
               <h2 className="font-arcade" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Music size={20} color="#ff3b9a" />
                 트랙 리스트 ({allSongs.length})
               </h2>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>클릭해서 선택</span>
+              <div style={{ display: 'flex', gap: 4 }}>
+                {(
+                  [
+                    { id: 'title', label: '이름순' },
+                    { id: 'bpm', label: 'BPM' },
+                    { id: 'duration', label: '길이' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`btn-arcade ${sortMode === opt.id ? 'btn-primary' : ''}`}
+                    style={{ padding: '4px 9px', fontSize: '0.72rem', borderRadius: 8 }}
+                    onClick={() => {
+                      synthSfx.playUiClick();
+                      setSortMode(opt.id);
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 14 }}>
+              <button
+                type="button"
+                className={`btn-arcade ${selectedChannel === 'ALL' ? 'btn-primary' : ''}`}
+                style={{ padding: '5px 11px', fontSize: '0.76rem', borderRadius: 999 }}
+                onClick={() => {
+                  synthSfx.playUiClick();
+                  setSelectedChannel('ALL');
+                }}
+              >
+                전체
+              </button>
+              <button
+                type="button"
+                className={`btn-arcade ${selectedChannel === 'FAV' ? 'btn-primary' : ''}`}
+                style={{
+                  padding: '5px 11px',
+                  fontSize: '0.76rem',
+                  borderRadius: 999,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                }}
+                onClick={() => {
+                  synthSfx.playUiClick();
+                  setSelectedChannel('FAV');
+                  const firstFav = BUILTIN_SONGS.find((s) => favoriteIds.includes(s.id));
+                  if (firstFav && !favoriteIds.includes(selectedSong.id)) {
+                    setSelectedSongId(firstFav.id);
+                  }
+                }}
+              >
+                <Star size={13} fill={selectedChannel === 'FAV' ? '#ffd166' : 'none'} color="#ffd166" />
+                <span>즐겨찾기 ({favoriteIds.length})</span>
+              </button>
+              {availableChannels.map((ch) => {
+                const avatar = CHANNEL_AVATARS[ch];
+                const isActive = selectedChannel === ch;
+                return (
+                  <button
+                    key={ch}
+                    type="button"
+                    className={`btn-arcade ${isActive ? 'btn-primary' : ''}`}
+                    style={{
+                      padding: '4px 10px 4px 5px',
+                      fontSize: '0.76rem',
+                      borderRadius: 999,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                    onClick={() => {
+                      synthSfx.playUiClick();
+                      setSelectedChannel(ch);
+                      const firstMatch = BUILTIN_SONGS.find((s) => s.channelName === ch);
+                      if (firstMatch && selectedSong.channelName !== ch) {
+                        setSelectedSongId(firstMatch.id);
+                      }
+                    }}
+                  >
+                    {avatar && (
+                      <img
+                        src={avatar}
+                        alt={ch}
+                        style={{
+                          width: 20,
+                          height: 20,
+                          borderRadius: '50%',
+                          objectFit: 'cover',
+                          border: '1px solid rgba(255,255,255,0.35)',
+                        }}
+                      />
+                    )}
+                    <span>{ch}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <div
@@ -1018,43 +1195,89 @@ export default function App() {
                   aria-hidden="true"
                 />
               )}
-              {allSongs.map((song) => (
+              {allSongs.length === 0 ? (
                 <div
-                  key={song.id}
-                  ref={(el) => {
-                    cardRefs.current[song.id] = el;
-                  }}
-                  className={`song-card ${song.id === selectedSong.id ? 'active' : ''}`}
-                  onClick={() => {
-                    synthSfx.playUiClick();
-                    setSelectedSongId(song.id);
-                    setSelectedKeyMode(song.lanes);
+                  style={{
+                    padding: '42px 16px',
+                    textAlign: 'center',
+                    color: 'var(--text-muted)',
+                    fontSize: '0.88rem',
+                    lineHeight: 1.7,
                   }}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '1rem' }}>{song.title}</div>
-                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
-                        {song.artist} · {song.sourceLabel}
-                      </div>
-                    </div>
-                    <div style={{ textAlign: 'right' }}>
-                      <span
-                        className="skew-badge"
-                        style={{
-                          background: song.lanes === 6 ? 'var(--neon-cyan-soft)' : 'var(--neon-pink-soft)',
-                          color: song.lanes === 6 ? 'var(--neon-cyan)' : '#ff85c0',
-                        }}
-                      >
-                        <span>{song.difficultyLabel}</span>
-                      </span>
-                      <div className="font-arcade" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
-                        {song.bpm} BPM
-                      </div>
-                    </div>
-                  </div>
+                  즐겨찾기한 곡이 없습니다.
+                  <br />
+                  곡 카드의 ★ 버튼을 눌러 즐겨찾기에 추가해 보세요.
                 </div>
-              ))}
+              ) : (
+                allSongs.map((song) => {
+                  const isFav = favoriteIds.includes(song.id);
+                  return (
+                    <div
+                      key={song.id}
+                      ref={(el) => {
+                        cardRefs.current[song.id] = el;
+                      }}
+                      className={`song-card ${song.id === selectedSong.id ? 'active' : ''}`}
+                      onClick={() => {
+                        synthSfx.playUiClick();
+                        setSelectedSongId(song.id);
+                        setSelectedKeyMode(song.lanes);
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                          <button
+                            type="button"
+                            aria-label={isFav ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                            title={isFav ? '즐겨찾기 해제' : '즐겨찾기 추가'}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              synthSfx.playUiClick();
+                              toggleFavorite(song.id);
+                            }}
+                            style={{
+                              background: 'transparent',
+                              border: 'none',
+                              padding: 4,
+                              cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                              color: isFav ? '#ffd166' : 'rgba(255,255,255,0.32)',
+                            }}
+                          >
+                            <Star size={16} fill={isFav ? '#ffd166' : 'none'} />
+                          </button>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 700, fontSize: '1rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {song.title}
+                            </div>
+                            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                              {song.artist} · {song.sourceLabel}
+                            </div>
+                          </div>
+                        </div>
+                        <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                          <span
+                            className="skew-badge"
+                            style={{
+                              background: song.lanes === 6 ? 'var(--neon-cyan-soft)' : 'var(--neon-pink-soft)',
+                              color: song.lanes === 6 ? 'var(--neon-cyan)' : '#ff85c0',
+                            }}
+                          >
+                            <span>{song.difficultyLabel}</span>
+                          </span>
+                          <div className="font-arcade" style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: 4 }}>
+                            {song.tierOsuUrls ? `${song.bpm} BPM` : '채보 준비중'}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
 
             {/* Selected track summary + Play button */}
@@ -1399,7 +1622,7 @@ export default function App() {
               </div>
 
               <YouTubeStage
-                key={`${selectedSong.id}-${playSessionKey}`}
+                key={`${selectedSong.id}-${playSessionKey}-${ytReloadKey}`}
                 videoId={selectedSong.youtubeId}
                 volume={settings.youtubeVolume}
                 expectedDurationSec={selectedSong.expectedDurationSec}
@@ -1418,7 +1641,9 @@ export default function App() {
                       background:
                         ytStatus === 'ad_suspected' || ytStatus === 'error'
                           ? 'rgba(255, 193, 7, 0.14)'
-                          : 'rgba(61, 245, 255, 0.08)',
+                          : ytStatus === 'playing'
+                            ? 'rgba(61, 245, 255, 0.12)'
+                            : 'rgba(61, 245, 255, 0.08)',
                       border: '1px solid rgba(255,255,255,0.1)',
                       display: 'flex',
                       alignItems: 'center',
@@ -1426,37 +1651,46 @@ export default function App() {
                     }}
                   >
                     {(ytStatus === 'ad_suspected' || ytStatus === 'error') && <AlertTriangle size={15} color="#ffd166" />}
-                    <span>
-                      {ytStatus === 'playing'
-                        ? '본 영상 동기화 재생 중'
-                        : ytStatusDetail || '유튜브 플레이어의 재생 버튼을 누르면 게임이 시작됩니다.'}
-                    </span>
+                    <span>{getYtStatusLabel(ytStatus, ytStatusDetail)}</span>
                   </div>
 
-                  {!isStarted && (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     <button
-                      className="btn-arcade btn-primary"
-                      style={{ padding: '9px 12px', fontSize: '0.82rem' }}
+                      type="button"
+                      className={`btn-arcade ${ytStatus !== 'playing' ? 'btn-primary' : ''}`}
+                      style={{ padding: '8px 10px', fontSize: '0.8rem' }}
+                      disabled={ytStatus === 'playing'}
                       onClick={() => {
                         ytController?.play();
-                        setIsStarted(true);
+                        if (!isPaused) setIsStarted(true);
                       }}
                     >
-                      <Play size={15} />
-                      광고 끝 / 지금 게임 시작
+                      <Play size={14} />
+                      영상 재생
                     </button>
-                  )}
+                    <button
+                      type="button"
+                      className="btn-arcade"
+                      style={{ padding: '8px 10px', fontSize: '0.8rem' }}
+                      onClick={() => {
+                        setYtStatus('loading');
+                        setYtStatusDetail('영상 다시 불러오는 중...');
+                        setYtReloadKey((k) => k + 1);
+                      }}
+                    >
+                      <RotateCcw size={14} />
+                      영상 리로드
+                    </button>
+                  </div>
                 </div>
               )}
             </div>
 
-            {/* Merged Score + Progress + Controls | Large NiaH Emoticon */}
+            {/* Merged Score + Progress | Large NiaH Emoticon */}
             <DesktopPlayHudCard
               songTitle={selectedSong.title}
               songArtist={selectedSong.artist}
               offsetMs={settings.offsetMs}
-              onTogglePause={handleTogglePause}
-              onExit={handleExitPlay}
             />
           </aside>
 
@@ -1668,7 +1902,7 @@ export default function App() {
                 주식회사 님블뉴런의 공식 제작·지원 서비스가 아닙니다.
               </p>
               <p style={{ margin: '0 0 10px', color: 'var(--text-muted)' }}>
-                • 게임 내 모든 배경 음악은 <strong>유튜브 공식 임베드 플레이어</strong>를 통해 스트리밍 재생되며,
+                • 게임 내 플레이 가능한 음악은 <strong>유튜브 공식 임베드 플레이어</strong>를 통해 스트리밍 재생되며,
                 영상의 저작권 및 광고 수익은 전액 원저작자 및 채널 게시자에게 귀속됩니다.
               </p>
               <p style={{ margin: '0 0 10px', color: 'var(--text-muted)' }}>

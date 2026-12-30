@@ -4,3 +4,4 @@ dist
 *.local
 assets_backup
 youtubelink
+youtube_meta_output.json
