@@ -171,6 +171,7 @@ export default function App() {
   const [previewVideoId, setPreviewVideoId] = useState<string>('');
   const [previewController, setPreviewController] = useState<YouTubePlayerController | null>(null);
   const [previewPlaying, setPreviewPlaying] = useState(false);
+  const [previewMuted, setPreviewMuted] = useState(true);
 
   // Gameplay state
   const [ytController, setYtController] = useState<YouTubePlayerController | null>(null);
@@ -526,6 +527,17 @@ export default function App() {
       }
 
       if (screen === 'select') {
+        if (
+          previewMuted &&
+          previewController &&
+          !['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'CapsLock', 'Escape'].includes(e.key)
+        ) {
+          previewController.unMute();
+          previewController.setVolume(settings.youtubeVolume);
+          previewController.play();
+          setPreviewMuted(false);
+          setPreviewPlaying(true);
+        }
         if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') {
           e.preventDefault();
           const idx = allSongs.findIndex((s) => s.id === selectedSongId);
@@ -579,6 +591,18 @@ export default function App() {
           synthSfx.playUiClick();
           navigateWithCushion('title', 'RETURNING TO TITLE...', 420);
         }
+        return;
+      }
+
+      if (
+        screen === 'play' &&
+        !isPaused &&
+        !isStarted &&
+        selectedSong.youtubeId &&
+        !['Shift', 'Control', 'Alt', 'Meta', 'Tab', 'CapsLock', 'Escape'].includes(e.key)
+      ) {
+        e.preventDefault();
+        handleManualPlayStart();
         return;
       }
 
@@ -653,18 +677,13 @@ export default function App() {
     }));
   }, []);
 
-  const handleYtStatusChange = useCallback(
-    (status: YouTubePlayStatus, detail?: string) => {
-      setYtStatus(status);
-      setYtStatusDetail(detail ?? '');
-      if (status === 'playing' && !isPaused) {
-        setIsStarted(true);
-      } else if (status === 'ad_suspected') {
-        setIsStarted(false);
-      }
-    },
-    [isPaused],
-  );
+  const handleYtStatusChange = useCallback((status: YouTubePlayStatus, detail?: string) => {
+    setYtStatus(status);
+    setYtStatusDetail(detail ?? '');
+    if (status === 'ad_suspected') {
+      setIsStarted(false);
+    }
+  }, []);
 
   const getYtStatusLabel = (status: YouTubePlayStatus, detail: string) => {
     switch (status) {
@@ -703,9 +722,16 @@ export default function App() {
   );
 
   const handleManualPlayStart = useCallback(() => {
-    ytController?.play();
+    if (ytController) {
+      if (!isMobileViewport) {
+        ytController.unMute();
+        ytController.setVolume(settings.youtubeVolume);
+      }
+      ytController.seekTo(0);
+      ytController.play();
+    }
     setIsStarted(true);
-  }, [ytController]);
+  }, [ytController, settings.youtubeVolume, isMobileViewport]);
 
   const resultEmoticonSrc = useMemo(() => {
     if (!lastResult) return assetUrl('images/emoticons/niah00.png');
@@ -892,6 +918,8 @@ export default function App() {
                     expectedDurationSec={selectedSong.expectedDurationSec}
                     autoplay
                     loop
+                    startMuted
+                    showControls
                     onStatusChange={(st) => setPreviewPlaying(st === 'playing')}
                     onControllerReady={setPreviewController}
                   />
@@ -1325,6 +1353,7 @@ export default function App() {
                       expectedDurationSec={selectedSong.expectedDurationSec}
                       autoplay
                       loop
+                      startMuted
                       onStatusChange={(st) => setPreviewPlaying(st === 'playing')}
                       onControllerReady={setPreviewController}
                     />
@@ -1348,26 +1377,52 @@ export default function App() {
               {selectedSong.youtubeId && (
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                   <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
-                    {previewPlaying ? '미리보기 재생 중 (소리 켜짐)' : '미리보기 대기 중'}
+                    {previewPlaying
+                      ? previewMuted
+                        ? '무음 자동 재생 중 (아무 키나 누르면 소리 켜짐)'
+                        : '미리보기 재생 중 (소리 켜짐)'
+                      : '미리보기 대기 중'}
                   </span>
-                  <button
-                    type="button"
-                    className="btn-arcade"
-                    style={{ padding: '5px 12px', fontSize: '0.78rem', borderRadius: 8 }}
-                    onClick={() => {
-                      if (!previewController) return;
-                      if (previewPlaying) {
-                        previewController.pause();
-                        setPreviewPlaying(false);
-                      } else {
-                        previewController.play();
-                        setPreviewPlaying(true);
-                      }
-                    }}
-                  >
-                    {previewPlaying ? <Pause size={14} /> : <Play size={14} />}
-                    {previewPlaying ? '일시정지' : '미리듣기 재생'}
-                  </button>
+                  <div style={{ display: 'flex', gap: 6 }}>
+                    <button
+                      type="button"
+                      className={`btn-arcade ${previewMuted ? 'btn-primary' : ''}`}
+                      style={{ padding: '5px 10px', fontSize: '0.76rem', borderRadius: 8 }}
+                      onClick={() => {
+                        if (!previewController) return;
+                        if (previewMuted) {
+                          previewController.unMute();
+                          previewController.setVolume(settings.youtubeVolume);
+                          previewController.play();
+                          setPreviewMuted(false);
+                          setPreviewPlaying(true);
+                        } else {
+                          previewController.mute();
+                          setPreviewMuted(true);
+                        }
+                      }}
+                    >
+                      {previewMuted ? '소리 켜기' : '음소거'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-arcade"
+                      style={{ padding: '5px 10px', fontSize: '0.76rem', borderRadius: 8 }}
+                      onClick={() => {
+                        if (!previewController) return;
+                        if (previewPlaying) {
+                          previewController.pause();
+                          setPreviewPlaying(false);
+                        } else {
+                          previewController.play();
+                          setPreviewPlaying(true);
+                        }
+                      }}
+                    >
+                      {previewPlaying ? <Pause size={14} /> : <Play size={14} />}
+                      {previewPlaying ? '일시정지' : '재생'}
+                    </button>
+                  </div>
                 </div>
               )}
 
@@ -1476,6 +1531,8 @@ export default function App() {
               volume={settings.youtubeVolume}
               expectedDurationSec={selectedSong.expectedDurationSec}
               autoplay
+              startMuted
+              showControls
               onStatusChange={handleYtStatusChange}
               onControllerReady={setYtController}
             />
@@ -1499,6 +1556,7 @@ export default function App() {
               canvasClassName="portrait-canvas"
               onHudUpdate={hudStore.set}
               onFinish={handleFinish}
+              onRequestStart={handleManualPlayStart}
               onTogglePause={handleTogglePause}
               onAdjustOffset={handleAdjustOffset}
             />
@@ -1559,6 +1617,8 @@ export default function App() {
                   volume={settings.youtubeVolume}
                   expectedDurationSec={selectedSong.expectedDurationSec}
                   autoplay
+                  startMuted
+                  showControls
                   onStatusChange={handleYtStatusChange}
                   onControllerReady={setYtController}
                 />
@@ -1576,6 +1636,7 @@ export default function App() {
             }
             onHudUpdate={hudStore.set}
             onFinish={handleFinish}
+            onRequestStart={handleManualPlayStart}
             onTogglePause={handleTogglePause}
             onAdjustOffset={handleAdjustOffset}
           />
@@ -1628,6 +1689,7 @@ export default function App() {
                 volume={settings.youtubeVolume}
                 expectedDurationSec={selectedSong.expectedDurationSec}
                 autoplay
+                startMuted
                 onStatusChange={handleYtStatusChange}
                 onControllerReady={setYtController}
               />
@@ -1708,6 +1770,7 @@ export default function App() {
               isStarted={isStarted}
               onHudUpdate={hudStore.set}
               onFinish={handleFinish}
+              onRequestStart={handleManualPlayStart}
               onTogglePause={handleTogglePause}
               onAdjustOffset={handleAdjustOffset}
             />

@@ -37,6 +37,7 @@ interface RhythmCanvasProps {
   canvasClassName?: string;
   onHudUpdate: (hud: LiveHudState) => void;
   onFinish: (result: PlayResult) => void;
+  onRequestStart?: () => void;
   onTogglePause: () => void;
   onAdjustOffset: (deltaMs: number) => void;
 }
@@ -106,6 +107,7 @@ export const RhythmCanvas = memo(function RhythmCanvas({
   canvasClassName = '',
   onHudUpdate,
   onFinish,
+  onRequestStart,
   onTogglePause,
   onAdjustOffset,
 }: RhythmCanvasProps) {
@@ -126,11 +128,13 @@ export const RhythmCanvas = memo(function RhythmCanvas({
 
   const hudCbRef = useRef(onHudUpdate);
   const finishCbRef = useRef(onFinish);
+  const startCbRef = useRef(onRequestStart);
   const pauseCbRef = useRef(onTogglePause);
   const offsetCbRef = useRef(onAdjustOffset);
 
   hudCbRef.current = onHudUpdate;
   finishCbRef.current = onFinish;
+  startCbRef.current = onRequestStart;
   pauseCbRef.current = onTogglePause;
   offsetCbRef.current = onAdjustOffset;
 
@@ -208,7 +212,7 @@ export const RhythmCanvas = memo(function RhythmCanvas({
     let finished = false;
 
     // Clock state
-    let songClockMs = -1200; // 1.2s lead-in for offline synth
+    let songClockMs = isYoutubeMode ? 0 : -1200; // 1.2s lead-in for offline synth; 0ms preview position for YouTube
     let lastFrameTs = performance.now();
     let lastYtSyncCheckTs = 0;
     let smoothedDriftMs = 0;
@@ -372,6 +376,10 @@ export const RhythmCanvas = memo(function RhythmCanvas({
     for (const t of targets) {
       const count = t.laneEnd - t.laneStart;
       const onDown = (e: PointerEvent) => {
+        if (!isStartedRef.current) {
+          startCbRef.current?.();
+          return;
+        }
         const rect = t.canvas.getBoundingClientRect();
         if (rect.width <= 0) return;
         const ratioX = (e.clientX - rect.left) / rect.width;
@@ -406,7 +414,7 @@ export const RhythmCanvas = memo(function RhythmCanvas({
         !isYoutubeMode ||
         ytEndedAfterStart ||
         (ytStatusRef.current === 'playing' &&
-          (ytStartedPlayback || (ytCtrlRef.current !== null && ytCtrlRef.current.getCurrentTime() > 0.04)));
+          (ytStartedPlayback || (ytCtrlRef.current !== null && ytCtrlRef.current.getCurrentTime() >= 0)));
 
       const running = isStartedRef.current && !isPausedRef.current && ytReadyToAdvance;
 
@@ -607,8 +615,8 @@ export const RhythmCanvas = memo(function RhythmCanvas({
           }
         }
 
-        // Notes (iterate only from firstActiveIdx and break past visible horizon; missed notes keep scrolling off-screen)
-        if (!isYoutubeMode || ytStartedPlayback) {
+        // Notes (render upcoming notes from songClockMs=0 even while waiting for YouTube playback, and scroll once playing)
+        {
           const maxFutureTime = effectiveTime + (judgeY + 60) / pxPerMs;
           for (let idx = firstActiveIdx; idx < runtimeNotes.length; idx++) {
             const n = runtimeNotes[idx];
@@ -649,8 +657,25 @@ export const RhythmCanvas = memo(function RhythmCanvas({
               ctx.fillRect(x + 4, drawHeadY - noteHeight / 2 + 3, w - 8, 4);
             }
           }
-        } else if (laneStart === 0) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        }
+        if (isYoutubeMode && !isStartedRef.current && laneStart === 0) {
+          const pulse = 0.72 + Math.sin(nowPerf * 0.006) * 0.28;
+          ctx.save();
+          ctx.fillStyle = 'rgba(10, 6, 20, 0.56)';
+          ctx.fillRect(0, judgeY - 190, width, 92);
+          ctx.globalAlpha = pulse;
+          ctx.fillStyle = '#3df5ff';
+          ctx.font = '800 18px "Chakra Petch", "Noto Sans KR", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('PRESS ANY KEY TO START', width / 2, judgeY - 154);
+          ctx.globalAlpha = 0.9;
+          ctx.fillStyle = '#f6f1ff';
+          ctx.font = '500 12px "Noto Sans KR", sans-serif';
+          ctx.fillText('아무 키나 누르거나 터치하면 소리와 함께 시작합니다', width / 2, judgeY - 124);
+          ctx.restore();
+        } else if (isYoutubeMode && !ytStartedPlayback && laneStart === 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
           ctx.font = '700 14px "Chakra Petch", "Noto Sans KR", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
