@@ -34,7 +34,7 @@ class SynthSfx {
     osc.frequency.setValueAtTime(freq, now);
     osc.frequency.exponentialRampToValueAtTime(freq * 1.35, now + 0.045);
 
-    gain.gain.setValueAtTime(this.volume * 0.14, now);
+    gain.gain.setValueAtTime(this.volume * 0.07, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
 
     osc.connect(gain);
@@ -56,7 +56,7 @@ class SynthSfx {
     osc.frequency.setValueAtTime(160, now);
     osc.frequency.exponentialRampToValueAtTime(75, now + 0.11);
 
-    gain.gain.setValueAtTime(this.volume * 0.1, now);
+    gain.gain.setValueAtTime(this.volume * 0.06, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
 
     osc.connect(gain);

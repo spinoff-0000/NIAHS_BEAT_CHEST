@@ -12,6 +12,8 @@ import {
   Star,
   Tv,
   User,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { BUILTIN_SONGS } from './data/demoSongs';
 import { CHANNEL_AVATARS } from './data/youtubeTracks';
@@ -53,7 +55,7 @@ function sliderPctStyle(val: number, min: number, max: number): CSSProperties {
 const DEFAULT_SETTINGS: GameSettings = {
   scrollSpeed: 3.0,
   offsetMs: 0,
-  sfxVolume: 0.45,
+  sfxVolume: 0.28,
   youtubeVolume: 75,
   keyBindings: {
     4: ['d', 'f', 'j', 'k'],
@@ -723,15 +725,13 @@ export default function App() {
 
   const handleManualPlayStart = useCallback(() => {
     if (ytController) {
-      if (!isMobileViewport) {
-        ytController.unMute();
-        ytController.setVolume(settings.youtubeVolume);
-      }
+      ytController.unMute();
+      ytController.setVolume(settings.youtubeVolume);
       ytController.seekTo(0);
       ytController.play();
     }
     setIsStarted(true);
-  }, [ytController, settings.youtubeVolume, isMobileViewport]);
+  }, [ytController, settings.youtubeVolume]);
 
   const resultEmoticonSrc = useMemo(() => {
     if (!lastResult) return assetUrl('images/emoticons/niah00.png');
@@ -919,7 +919,6 @@ export default function App() {
                     autoplay
                     loop
                     startMuted
-                    showControls
                     onStatusChange={(st) => setPreviewPlaying(st === 'playing')}
                     onControllerReady={setPreviewController}
                   />
@@ -939,11 +938,67 @@ export default function App() {
             </div>
 
             <div className="mobile-select-meta">
-              <div className="glass-panel" style={{ padding: '8px 10px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                <div style={{ fontWeight: 800, fontSize: '0.78rem', lineHeight: 1.3 }}>{selectedSong.videoTitle}</div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--neon-cyan)', marginTop: 4 }}>
-                  {selectedSong.channelName}
+              <div
+                className="glass-panel"
+                style={{
+                  padding: '8px 10px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 8,
+                  minWidth: 0,
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontWeight: 800,
+                      fontSize: '0.78rem',
+                      lineHeight: 1.3,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {selectedSong.videoTitle}
+                  </div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--neon-cyan)', marginTop: 4 }}>
+                    {selectedSong.channelName}
+                  </div>
                 </div>
+                {selectedSong.youtubeId && (
+                  <button
+                    type="button"
+                    aria-label={previewMuted ? '소리 켜기' : '소리 끄기'}
+                    className={`btn-arcade ${!previewMuted ? 'btn-primary' : ''}`}
+                    style={{
+                      padding: '6px 9px',
+                      fontSize: '0.7rem',
+                      borderRadius: 8,
+                      flexShrink: 0,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                    }}
+                    onClick={() => {
+                      if (!previewController) return;
+                      synthSfx.playUiClick();
+                      if (previewMuted) {
+                        previewController.unMute();
+                        previewController.setVolume(settings.youtubeVolume);
+                        previewController.play();
+                        setPreviewMuted(false);
+                        setPreviewPlaying(true);
+                      } else {
+                        previewController.mute();
+                        setPreviewMuted(true);
+                      }
+                    }}
+                  >
+                    {previewMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+                    <span>{previewMuted ? 'OFF' : 'ON'}</span>
+                  </button>
+                )}
               </div>
               <div className="track-desc-box mobile-desc-clamp">
                 {selectedSong.videoDescription}
@@ -1530,20 +1585,18 @@ export default function App() {
               videoId={selectedSong.youtubeId}
               volume={settings.youtubeVolume}
               expectedDurationSec={selectedSong.expectedDurationSec}
-              autoplay
-              startMuted
-              showControls
+              autoplay={false}
               onStatusChange={handleYtStatusChange}
               onControllerReady={setYtController}
             />
             <MobilePortraitHudStrip
-              showStartButton={Boolean(selectedSong.youtubeId && !isStarted)}
+              showStartButton={false}
               onTogglePause={handleTogglePause}
               onManualStart={handleManualPlayStart}
             />
           </div>
 
-          <div className="portrait-lane-wrap">
+          <div className="portrait-lane-wrap" style={{ position: 'relative' }}>
             <RhythmCanvas
               key={`canvas-port-${selectedSong.id}-${playSessionKey}`}
               chart={parsedChart}
@@ -1560,6 +1613,25 @@ export default function App() {
               onTogglePause={handleTogglePause}
               onAdjustOffset={handleAdjustOffset}
             />
+            {selectedSong.youtubeId && !isStarted && (
+              <button
+                type="button"
+                className="btn-arcade btn-primary"
+                style={{
+                  position: 'absolute',
+                  left: '50%',
+                  top: '56%',
+                  transform: 'translate(-50%, -50%)',
+                  padding: '12px 24px',
+                  fontSize: '0.96rem',
+                  zIndex: 10,
+                  boxShadow: '0 0 24px rgba(255, 59, 154, 0.7)',
+                }}
+                onClick={handleManualPlayStart}
+              >
+                <Play size={18} /> 게임 시작
+              </button>
+            )}
           </div>
 
           {isPaused && (
@@ -1592,7 +1664,7 @@ export default function App() {
 
       {/* SCREEN 3B: MOBILE LANDSCAPE SPLIT-LANE GAMEPLAY */}
       {screen === 'play' && isMobileViewport && !isPortrait && (
-        <main className="split-play-shell">
+        <main className="split-play-shell" style={{ position: 'relative' }}>
           <RhythmCanvas
             key={`canvas-split-${selectedSong.id}-${playSessionKey}`}
             chart={parsedChart}
@@ -1606,7 +1678,7 @@ export default function App() {
             centerSlot={
               <>
                 <MobileLandscapeHudStrip
-                  showStartButton={Boolean(selectedSong.youtubeId && !isStarted)}
+                  showStartButton={false}
                   onTogglePause={handleTogglePause}
                   onManualStart={handleManualPlayStart}
                 />
@@ -1616,22 +1688,10 @@ export default function App() {
                   videoId={selectedSong.youtubeId}
                   volume={settings.youtubeVolume}
                   expectedDurationSec={selectedSong.expectedDurationSec}
-                  autoplay
-                  startMuted
-                  showControls
+                  autoplay={false}
                   onStatusChange={handleYtStatusChange}
                   onControllerReady={setYtController}
                 />
-
-                {selectedSong.youtubeId && !isStarted && (
-                  <button
-                    className="btn-arcade btn-primary"
-                    style={{ padding: '8px 10px', fontSize: '0.78rem' }}
-                    onClick={handleManualPlayStart}
-                  >
-                    <Play size={14} /> 시작
-                  </button>
-                )}
               </>
             }
             onHudUpdate={hudStore.set}
@@ -1640,6 +1700,25 @@ export default function App() {
             onTogglePause={handleTogglePause}
             onAdjustOffset={handleAdjustOffset}
           />
+          {selectedSong.youtubeId && !isStarted && (
+            <button
+              type="button"
+              className="btn-arcade btn-primary"
+              style={{
+                position: 'absolute',
+                left: '14%',
+                top: '55%',
+                transform: 'translate(-50%, -50%)',
+                padding: '11px 18px',
+                fontSize: '0.88rem',
+                zIndex: 10,
+                boxShadow: '0 0 24px rgba(255, 59, 154, 0.7)',
+              }}
+              onClick={handleManualPlayStart}
+            >
+              <Play size={16} /> 게임 시작
+            </button>
+          )}
           {isPaused && (
             <div className="modal-backdrop">
               <div className="glass-panel" style={{ padding: 24, textAlign: 'center', minWidth: 260 }}>

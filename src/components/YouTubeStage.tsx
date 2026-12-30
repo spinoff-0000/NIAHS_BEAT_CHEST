@@ -63,7 +63,9 @@ function forceQuality360p(target: YTPlayerInstance) {
 function disableCaptions(target: YTPlayerInstance) {
   try {
     target.setOption?.('captions', 'track', {});
+    target.setOption?.('cc', 'track', {});
     target.unloadModule?.('captions');
+    target.unloadModule?.('cc');
   } catch {
     // Ignore if captions module is not yet loaded
   }
@@ -299,6 +301,9 @@ export const YouTubeStage = memo(function YouTubeStage({
               if (e.data === YTState?.PLAYING) {
                 forceQuality360p(e.target);
                 disableCaptions(e.target);
+                window.setTimeout(() => {
+                  if (!cancelled) disableCaptions(e.target);
+                }, 600);
                 const durationMismatch = Boolean(exp && exp > 35 && dur > 0 && Math.abs(dur - exp) > 8 && dur <= 45);
                 if (adHintRef.current || durationMismatch) {
                   statusCbRef.current('ad_suspected', '광고 재생 중입니다. 광고 종료 후 본 영상으로 전환됩니다.');
