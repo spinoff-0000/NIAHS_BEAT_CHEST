@@ -1599,6 +1599,19 @@ body,
   min-height: 0;
 }
 
+.mobile-desc-clamp {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  padding: 8px 10px;
+  height: auto;
+  max-height: calc(0.72rem * 1.45 * 3 + 16px);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .mobile-select-right {
   display: grid;
   grid-template-rows: 1fr auto;

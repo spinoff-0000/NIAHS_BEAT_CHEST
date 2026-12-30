@@ -312,19 +312,14 @@ export default function App() {
     [allSongs, selectedSongId],
   );
 
-  // Debounce YouTube preview iframe mounting so track selection feels instant
+  // Keep YouTube preview videoId synced immediately on select screen without destroying iframe
   useEffect(() => {
     if (screen !== 'select' || !selectedSong.youtubeId) {
       setPreviewVideoId('');
       setPreviewPlaying(false);
       return;
     }
-    setPreviewVideoId('');
-    setPreviewPlaying(false);
-    const timer = window.setTimeout(() => {
-      setPreviewVideoId(selectedSong.youtubeId);
-    }, 240);
-    return () => window.clearTimeout(timer);
+    setPreviewVideoId(selectedSong.youtubeId);
   }, [screen, selectedSong.youtubeId]);
   // Fetch tier-specific .osu chart from public/ if configured
   const tierOsuUrl = selectedSong.tierOsuUrls?.[selectedTier];
@@ -891,7 +886,7 @@ export default function App() {
               {selectedSong.youtubeId ? (
                 previewVideoId === selectedSong.youtubeId ? (
                   <YouTubeStage
-                    key={`m-preview-${previewVideoId}`}
+                    key="m-preview-stage"
                     videoId={previewVideoId}
                     volume={settings.youtubeVolume}
                     expectedDurationSec={selectedSong.expectedDurationSec}
@@ -922,7 +917,7 @@ export default function App() {
                   {selectedSong.channelName}
                 </div>
               </div>
-              <div className="track-desc-box" style={{ maxHeight: 'none', height: '100%', fontSize: '0.72rem', padding: '8px 10px' }}>
+              <div className="track-desc-box mobile-desc-clamp">
                 {selectedSong.videoDescription}
               </div>
             </div>
@@ -939,6 +934,7 @@ export default function App() {
                       synthSfx.playUiClick();
                       setSelectedSongId(song.id);
                       setSelectedKeyMode(song.lanes);
+                      if (song.youtubeId) previewController?.loadVideo(song.youtubeId);
                     }}
                   >
                     <span style={{ fontWeight: 700, fontSize: '0.78rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -1223,6 +1219,7 @@ export default function App() {
                         synthSfx.playUiClick();
                         setSelectedSongId(song.id);
                         setSelectedKeyMode(song.lanes);
+                        if (song.youtubeId) previewController?.loadVideo(song.youtubeId);
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
@@ -1322,7 +1319,7 @@ export default function App() {
                 {selectedSong.youtubeId ? (
                   previewVideoId === selectedSong.youtubeId ? (
                     <YouTubeStage
-                      key={`preview-${previewVideoId}`}
+                      key="preview-stage"
                       videoId={previewVideoId}
                       volume={settings.youtubeVolume}
                       expectedDurationSec={selectedSong.expectedDurationSec}
@@ -1550,7 +1547,11 @@ export default function App() {
             splitMode
             centerSlot={
               <>
-                <MobileLandscapeHudStrip onTogglePause={handleTogglePause} />
+                <MobileLandscapeHudStrip
+                  showStartButton={Boolean(selectedSong.youtubeId && !isStarted)}
+                  onTogglePause={handleTogglePause}
+                  onManualStart={handleManualPlayStart}
+                />
 
                 <YouTubeStage
                   key={`yt-split-${selectedSong.id}-${playSessionKey}`}

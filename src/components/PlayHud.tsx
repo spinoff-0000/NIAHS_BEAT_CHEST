@@ -235,9 +235,13 @@ export const MobilePortraitHudStrip = memo(function MobilePortraitHudStrip({
 });
 
 export const MobileLandscapeHudStrip = memo(function MobileLandscapeHudStrip({
+  showStartButton,
   onTogglePause,
+  onManualStart,
 }: {
+  showStartButton?: boolean;
   onTogglePause: () => void;
+  onManualStart?: () => void;
 }) {
   const hud = useLiveHud();
   return (
@@ -267,6 +271,15 @@ export const MobileLandscapeHudStrip = memo(function MobileLandscapeHudStrip({
           </span>
         )}
       </div>
+      {showStartButton && onManualStart && (
+        <button
+          className="btn-arcade btn-primary"
+          style={{ padding: '5px 8px', fontSize: '0.72rem', marginTop: 4, width: '100%' }}
+          onClick={onManualStart}
+        >
+          <Play size={12} /> 영상 재생
+        </button>
+      )}
     </div>
   );
 });

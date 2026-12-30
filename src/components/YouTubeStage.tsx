@@ -3,6 +3,7 @@ import { memo, useEffect, useId, useRef } from 'react';
 export interface YouTubePlayerController {
   play: () => void;
   pause: () => void;
+  loadVideo: (videoId: string) => void;
   seekTo: (sec: number) => void;
   setVolume: (vol: number) => void;
   getCurrentTime: () => number;
@@ -32,6 +33,8 @@ interface YouTubeStageProps {
 interface YTPlayerInstance {
   playVideo: () => void;
   pauseVideo: () => void;
+  loadVideoById?: (videoId: string) => void;
+  cueVideoById?: (videoId: string) => void;
   seekTo: (seconds: number, allowSeekAhead: boolean) => void;
   setVolume: (volume: number) => void;
   unMute: () => void;
@@ -147,19 +150,25 @@ export const YouTubeStage = memo(function YouTubeStage({
   const playerDomId = useId().replace(/:/g, '_');
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const playerRef = useRef<YTPlayerInstance | null>(null);
+  const initialVideoIdRef = useRef(videoId);
+  const activeVideoIdRef = useRef(videoId);
+  const playerReadyRef = useRef(false);
   const adHintRef = useRef(false);
   const statusCbRef = useRef(onStatusChange);
   const ctrlCbRef = useRef(onControllerReady);
   const expectedDurRef = useRef(expectedDurationSec);
   const loopRef = useRef(loop);
+  const autoplayRef = useRef(autoplay);
 
   statusCbRef.current = onStatusChange;
   ctrlCbRef.current = onControllerReady;
   expectedDurRef.current = expectedDurationSec;
   loopRef.current = loop;
+  autoplayRef.current = autoplay;
 
   useEffect(() => {
-    if (!videoId) {
+    const initialId = initialVideoIdRef.current;
+    if (!initialId) {
       ctrlCbRef.current(null);
       statusCbRef.current('idle');
       return;
@@ -202,11 +211,18 @@ export const YouTubeStage = memo(function YouTubeStage({
             onReady: (e) => {
               if (cancelled) return;
               playerRef.current = e.target;
+              playerReadyRef.current = true;
               e.target.unMute();
               e.target.setVolume(volume);
               forceQuality360p(e.target);
               disableCaptions(e.target);
-              if (autoplay) {
+              if (activeVideoIdRef.current && activeVideoIdRef.current !== initialVideoIdRef.current) {
+                if (autoplayRef.current) {
+                  e.target.loadVideoById?.(activeVideoIdRef.current);
+                } else {
+                  e.target.cueVideoById?.(activeVideoIdRef.current);
+                }
+              } else if (autoplayRef.current) {
                 e.target.playVideo();
               }
               ctrlCbRef.current({
@@ -216,6 +232,15 @@ export const YouTubeStage = memo(function YouTubeStage({
                   e.target.playVideo();
                 },
                 pause: () => e.target.pauseVideo(),
+                loadVideo: (nextId: string) => {
+                  if (!nextId) return;
+                  activeVideoIdRef.current = nextId;
+                  adHintRef.current = false;
+                  e.target.unMute();
+                  e.target.setVolume(volume);
+                  e.target.loadVideoById?.(nextId);
+                  e.target.playVideo();
+                },
                 seekTo: (sec: number) => e.target.seekTo(sec, true),
                 setVolume: (vol: number) => e.target.setVolume(vol),
                 getCurrentTime: () => e.target.getCurrentTime() || 0,
@@ -284,15 +309,33 @@ export const YouTubeStage = memo(function YouTubeStage({
       cancelAnimationFrame(rafId);
       window.removeEventListener('message', handleMessage);
       ctrlCbRef.current(null);
+      playerReadyRef.current = false;
       // Do not call player.destroy() on React-owned <iframe> (prevents StrictMode DOM detachment)
       playerRef.current = null;
     };
-  }, [videoId]);
+  }, []);
+
+  useEffect(() => {
+    if (!videoId || activeVideoIdRef.current === videoId) return;
+    activeVideoIdRef.current = videoId;
+    adHintRef.current = false;
+    if (!playerReadyRef.current || !playerRef.current) return;
+    statusCbRef.current('loading');
+    playerRef.current.unMute();
+    playerRef.current.setVolume(volume);
+    if (autoplay) {
+      playerRef.current.loadVideoById?.(videoId);
+      playerRef.current.playVideo();
+    } else {
+      playerRef.current.cueVideoById?.(videoId);
+    }
+  }, [videoId, autoplay, volume]);
 
   useEffect(() => {
     playerRef.current?.setVolume(volume);
   }, [volume]);
 
+  const initialId = initialVideoIdRef.current;
   const embedParams = new URLSearchParams({
     enablejsapi: '1',
     autoplay: autoplay ? '1' : '0',
@@ -307,19 +350,19 @@ export const YouTubeStage = memo(function YouTubeStage({
     vq: 'medium',
     origin: typeof window !== 'undefined' ? window.location.origin : '',
   });
-  if (loop && videoId) {
+  if (loop && initialId) {
     embedParams.set('loop', '1');
-    embedParams.set('playlist', videoId);
+    embedParams.set('playlist', initialId);
   }
 
   return (
     <div className="yt-stage-wrapper" aria-label="YouTube BGA Player">
-      {videoId ? (
+      {videoId && initialId ? (
         <div className="yt-stage-iframe-host">
           <iframe
             id={`yt-player-${playerDomId}`}
             ref={iframeRef}
-            src={`https://www.youtube.com/embed/${videoId}?${embedParams.toString()}`}
+            src={`https://www.youtube.com/embed/${initialId}?${embedParams.toString()}`}
             title="YouTube BGA Player"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
