@@ -1,18 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   AlertTriangle,
+  Award,
   BatteryCharging,
   Gamepad2,
+  Heart,
   Info,
+  MessageSquare,
   Music,
   Pause,
   Play,
   RotateCcw,
+  Send,
   Settings as SettingsIcon,
   Star,
   Tv,
   User,
 } from 'lucide-react';
+import { WEB3FORMS_ACCESS_KEY } from './config/contact';
 import { BUILTIN_SONGS } from './data/demoSongs';
 import { CHANNEL_AVATARS } from './data/youtubeTracks';
 import { adaptChartForModeAndTier, parseOsuChart } from './utils/osuParser';
@@ -144,6 +149,14 @@ export default function App() {
   const wheelRafRef = useRef<number | null>(null);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [showNoticeModal, setShowNoticeModal] = useState(false);
+  const [showCreditsModal, setShowCreditsModal] = useState(false);
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [contactType, setContactType] = useState<'comment' | 'inquiry'>('comment');
+  const [contactName, setContactName] = useState('');
+  const [contactEmail, setContactEmail] = useState('');
+  const [contactMessage, setContactMessage] = useState('');
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [contactFeedback, setContactFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const noticeProceedAfterCloseRef = useRef(false);
   const [dontShowNoticeAgain, setDontShowNoticeAgain] = useState(false);
   const [pauseMenuIdx, setPauseMenuIdx] = useState(0);
@@ -156,6 +169,13 @@ export default function App() {
   const [isPortrait, setIsPortrait] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerHeight > window.innerWidth : false,
   );
+  const isTouchMobile = useMemo(
+    () =>
+      typeof navigator !== 'undefined' &&
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent),
+    [],
+  );
+  const shouldAutoplayYoutube = !isMobileViewport && !isTouchMobile;
   const [bootIntro, setBootIntro] = useState<'loading' | 'ready' | 'done'>('loading');
   const [loadingCushion, setLoadingCushion] = useState<{
     active: boolean;
@@ -504,6 +524,22 @@ export default function App() {
         return;
       }
 
+      if (showCreditsModal) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setShowCreditsModal(false);
+        }
+        return;
+      }
+
+      if (showContactModal) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setShowContactModal(false);
+        }
+        return;
+      }
+
       if (showSettingsModal) {
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -632,6 +668,8 @@ export default function App() {
     loadingCushion.active,
     listeningLane,
     showNoticeModal,
+    showCreditsModal,
+    showContactModal,
     showSettingsModal,
     screen,
     allSongs,
@@ -712,6 +750,71 @@ export default function App() {
     setIsStarted(true);
   }, [ytController, settings.youtubeVolume]);
 
+  const handleContactSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const trimmedMsg = contactMessage.trim();
+      if (!trimmedMsg) {
+        setContactFeedback({ ok: false, text: '내용을 입력해 주세요.' });
+        return;
+      }
+      if (!WEB3FORMS_ACCESS_KEY) {
+        setContactFeedback({
+          ok: false,
+          text: 'Web3Forms Access Key가 아직 설정되지 않았습니다. (src/config/contact.ts)',
+        });
+        return;
+      }
+
+      setContactSubmitting(true);
+      setContactFeedback(null);
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject:
+              contactType === 'comment'
+                ? `[NIAH'S BEAT CHEST] 코멘트 / 건의사항`
+                : `[NIAH'S BEAT CHEST] 개발자 문의 메일`,
+            name: contactName.trim() || '익명 생존자',
+            email: contactEmail.trim() || 'noreply@niahs-beat-chest.local',
+            message: trimmedMsg,
+            from_name: "NiaH's Beat Chest",
+          }),
+        });
+        const data = (await res.json()) as { success?: boolean; message?: string };
+        if (res.ok && data.success) {
+          setContactFeedback({
+            ok: true,
+            text:
+              contactType === 'comment'
+                ? '코멘트가 정상적으로 전달되었습니다. 감사합니다!'
+                : '문의 메일이 정상적으로 발송되었습니다.',
+          });
+          setContactMessage('');
+        } else {
+          setContactFeedback({
+            ok: false,
+            text: data.message || '전송에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+          });
+        }
+      } catch {
+        setContactFeedback({
+          ok: false,
+          text: '네트워크 오류로 전송하지 못했습니다.',
+        });
+      } finally {
+        setContactSubmitting(false);
+      }
+    },
+    [contactType, contactName, contactEmail, contactMessage],
+  );
+
   const resultEmoticonSrc = useMemo(() => {
     if (!lastResult) return assetUrl('images/emoticons/niah00.png');
     if (lastResult.isFullCombo || lastResult.grade === 'H' || lastResult.grade === 'G') {
@@ -782,10 +885,33 @@ export default function App() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <div className="skew-badge nav-inventory-badge" style={{ background: 'var(--neon-pink-soft)', color: '#ff85c0' }}>
             <span>INVENTORY 4K/8K</span>
           </div>
+          <button
+            className="btn-arcade"
+            style={{ padding: '8px 12px', fontSize: '0.82rem' }}
+            onClick={() => {
+              synthSfx.playUiClick();
+              setContactFeedback(null);
+              setShowContactModal(true);
+            }}
+          >
+            <MessageSquare size={15} />
+            문의/코멘트
+          </button>
+          <button
+            className="btn-arcade"
+            style={{ padding: '8px 12px', fontSize: '0.82rem' }}
+            onClick={() => {
+              synthSfx.playUiClick();
+              setShowCreditsModal(true);
+            }}
+          >
+            <Award size={15} />
+            크레딧
+          </button>
           <button
             className="btn-arcade"
             style={{ padding: '8px 14px', fontSize: '0.85rem' }}
@@ -1329,7 +1455,7 @@ export default function App() {
                       videoId={previewVideoId}
                       volume={settings.youtubeVolume}
                       expectedDurationSec={selectedSong.expectedDurationSec}
-                      autoplay={false}
+                      autoplay={shouldAutoplayYoutube}
                       loop
                       showControls
                       onStatusChange={(st) => setPreviewPlaying(st === 'playing')}
@@ -1626,7 +1752,7 @@ export default function App() {
                 videoId={selectedSong.youtubeId}
                 volume={settings.youtubeVolume}
                 expectedDurationSec={selectedSong.expectedDurationSec}
-                autoplay={false}
+                autoplay={shouldAutoplayYoutube}
                 showControls
                 onStatusChange={handleYtStatusChange}
                 onControllerReady={setYtController}
@@ -1933,6 +2059,173 @@ export default function App() {
                 확인 (Enter)
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* CREDITS & SPECIAL THANKS MODAL */}
+      {showCreditsModal && (
+        <div className="modal-backdrop" onClick={() => setShowCreditsModal(false)}>
+          <div className="glass-panel" style={{ width: 'min(540px, 100%)', padding: 26 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <h2 className="font-arcade" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Award size={20} color="#ffd166" />
+                CREDITS
+                <br /> &amp; SPECIAL THANKS
+              </h2>
+              <span className="skew-badge" style={{ background: 'var(--neon-cyan-soft)', color: 'var(--neon-cyan)' }}>
+                <span>ACKNOWLEDGEMENTS</span>
+              </span>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+                padding: '16px 18px',
+                borderRadius: 12,
+                background: 'rgba(12, 8, 22, 0.78)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                fontSize: '0.88rem',
+                lineHeight: 1.7,
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#ffd166', letterSpacing: '0.08em', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <Heart size={14} color="#ff3b9a" fill="#ff3b9a" />
+                  SPECIAL THANKS
+                </div>
+                <div style={{ fontWeight: 800, fontSize: '0.98rem', color: 'var(--text-main)' }}>
+                  YouTube &lsquo;슝슝좍&rsquo; 채널
+                </div>
+                <div style={{ color: 'var(--text-muted)', marginTop: 4 }}>
+                  본 팬게임 내 《이터널 리턴》 2차 창작 팬영상 및 음원 사용을 흔쾌히 허가해 주신{' '}
+                  <strong style={{ color: 'var(--neon-cyan)' }}>슝슝좍</strong>님께 깊은 감사의 말씀을 드립니다.
+                </div>
+              </div>
+
+              <div style={{ paddingTop: 12, borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
+                <div style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--neon-pink)', letterSpacing: '0.08em', marginBottom: 4 }}>
+                  ORIGINAL IP &amp; OFFICIAL OST
+                </div>
+                <div style={{ color: 'var(--text-muted)' }}>
+                  《이터널 리턴 (Eternal Return)》 — Nimble Neuron
+                  <br />
+                  모든 유튜브 영상 및 음원의 저작권은 각 원저작자 및 채널 게시자에게 귀속됩니다.
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-end' }}>
+              <button type="button" className="btn-arcade btn-primary" onClick={() => setShowCreditsModal(false)}>
+                닫기
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CONTACT & COMMENT MODAL (Web3Forms) */}
+      {showContactModal && (
+        <div className="modal-backdrop" onClick={() => setShowContactModal(false)}>
+          <div className="glass-panel" style={{ width: 'min(540px, 100%)', padding: 26 }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+              <h2 className="font-arcade" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <MessageSquare size={20} color="#3df5ff" />
+                문의 &amp; 코멘트
+              </h2>
+              <span className="skew-badge" style={{ background: 'var(--neon-pink-soft)', color: '#ff85c0' }}>
+                <span>WEB3FORMS</span>
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 14 }}>
+              <button
+                type="button"
+                className={`btn-arcade ${contactType === 'comment' ? 'btn-primary' : ''}`}
+                style={{ padding: '8px 10px', fontSize: '0.84rem' }}
+                onClick={() => {
+                  synthSfx.playUiClick();
+                  setContactType('comment');
+                  setContactFeedback(null);
+                }}
+              >
+                코멘트 / 건의사항
+              </button>
+              <button
+                type="button"
+                className={`btn-arcade ${contactType === 'inquiry' ? 'btn-primary' : ''}`}
+                style={{ padding: '8px 10px', fontSize: '0.84rem' }}
+                onClick={() => {
+                  synthSfx.playUiClick();
+                  setContactType('inquiry');
+                  setContactFeedback(null);
+                }}
+              >
+                개발자 문의 메일
+              </button>
+            </div>
+
+            <form onSubmit={handleContactSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <input
+                  type="text"
+                  className="input-field"
+                  placeholder="닉네임 (선택)"
+                  maxLength={40}
+                  value={contactName}
+                  onChange={(e) => setContactName(e.target.value)}
+                />
+                <input
+                  type="email"
+                  className="input-field"
+                  placeholder={contactType === 'inquiry' ? '회신받을 이메일 (권장)' : '이메일 (선택)'}
+                  maxLength={80}
+                  value={contactEmail}
+                  onChange={(e) => setContactEmail(e.target.value)}
+                />
+              </div>
+
+              <textarea
+                className="input-field"
+                rows={5}
+                maxLength={1500}
+                placeholder={
+                  contactType === 'comment'
+                    ? '플레이 소감, 곡 요청, 개선 건의사항 등을 자유롭게 남겨주세요.'
+                    : '버그 제보, 저작권/영상 관련 문의 등 개발자에게 전달할 내용을 작성해 주세요.'
+                }
+                value={contactMessage}
+                onChange={(e) => setContactMessage(e.target.value)}
+                style={{ resize: 'vertical', minHeight: 110, fontFamily: 'inherit' }}
+              />
+
+              {contactFeedback && (
+                <div
+                  style={{
+                    padding: '8px 12px',
+                    borderRadius: 8,
+                    fontSize: '0.82rem',
+                    background: contactFeedback.ok ? 'rgba(61, 245, 255, 0.14)' : 'rgba(255, 77, 109, 0.16)',
+                    border: `1px solid ${contactFeedback.ok ? 'rgba(61, 245, 255, 0.45)' : 'rgba(255, 77, 109, 0.45)'}`,
+                    color: contactFeedback.ok ? '#cffbff' : '#ffd1dc',
+                  }}
+                >
+                  {contactFeedback.text}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 6 }}>
+                <button type="button" className="btn-arcade" onClick={() => setShowContactModal(false)}>
+                  닫기
+                </button>
+                <button type="submit" className="btn-arcade btn-primary" disabled={contactSubmitting}>
+                  <Send size={15} />
+                  {contactSubmitting ? '전송 중...' : contactType === 'comment' ? '코멘트 보내기' : '문의 메일 발송'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

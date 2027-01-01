@@ -74,12 +74,31 @@ function compareTrackTitle(a: SongEntry, b: SongEntry): number {
   return a.title.localeCompare(b.title, aKo ? 'ko-KR' : 'en-US', { sensitivity: 'base' });
 }
 
+function normChartKey(s: string): string {
+  return s
+    .replace(/^\[MV\]\s*/i, '')
+    .replace(/^\[이터널 리턴 OST\]\s*/i, '')
+    .replace(/[?:/|.*&']/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+const CHART_FOLDER_BY_NORM = new Map<string, string>(
+  Object.keys(CHART_MANIFEST).map((folder) => [normChartKey(folder), folder]),
+);
+
+function resolveChartFolder(meta: RawYouTubeTrackMeta, overrideFolder?: string): string | undefined {
+  if (overrideFolder && CHART_MANIFEST[overrideFolder]) return overrideFolder;
+  return CHART_FOLDER_BY_NORM.get(normChartKey(meta.videoTitle));
+}
+
 interface TrackChartOverride {
-  id: string;
+  id?: string;
   folder: string;
   title?: string;
   artist?: string;
-  accentColor: string;
+  accentColor?: string;
 }
 
 const CHART_OVERRIDES: Record<string, TrackChartOverride> = {
@@ -106,7 +125,7 @@ const CHART_OVERRIDES: Record<string, TrackChartOverride> = {
   },
   yOQGCiDOxmE: {
     id: 'yt-high-light',
-    folder: 'High Light (feat. NAYUBI)',
+    folder: 'High Light (feat NAYUBI)',
     title: 'High Light (feat. NAYUBI)',
     artist: '이터널 리턴 OST · feat. NAYUBI',
     accentColor: '#ff70a6',
@@ -127,10 +146,25 @@ const CHART_OVERRIDES: Record<string, TrackChartOverride> = {
   },
   XgnpZn8hXnc: {
     id: 'yt-sachul-dance',
-    folder: 'sachul',
+    folder: '이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]',
     title: '사출사출 댄스 [네 기꺼이 / はいよろこんで]',
     artist: '슝슝좍 · 원곡: 콧치노 켄토',
     accentColor: '#ff3b9a',
+  },
+  y9PiiR00ats: {
+    folder: '불꽃 (feat. 아오쿠모 린 하나코 나나)',
+  },
+  '-laLjYaD64U': {
+    folder: 'Eternal World',
+  },
+  mjU3km5QlPc: {
+    folder: 'Summertime (feat. NC-A)',
+  },
+  LOpWbbfCUr4: {
+    folder: '流星-Shooting-Star',
+  },
+  r30iFqaPJRY: {
+    folder: 'The Instinct',
   },
 };
 
@@ -138,7 +172,7 @@ function toSongEntry(meta: RawYouTubeTrackMeta): SongEntry {
   const override = CHART_OVERRIDES[meta.youtubeId];
   const title = override?.title ?? cleanDisplayTitle(meta.videoTitle);
   const artist = override?.artist ?? (meta.channelName === '이터널 리턴' ? '이터널 리턴 OST' : meta.channelName);
-  const chartFolder = override?.folder ?? (CHART_MANIFEST[title] ? title : undefined);
+  const chartFolder = resolveChartFolder(meta, override?.folder);
   const manifestEntry = chartFolder ? CHART_MANIFEST[chartFolder] : undefined;
   const bpm = manifestEntry?.bpm ?? 130;
   const durationMs = Math.max(40000, (meta.expectedDurationSec || 120) * 1000 - 2000);

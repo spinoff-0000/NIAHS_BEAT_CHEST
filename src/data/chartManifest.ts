@@ -7,22 +7,49 @@ export interface ChartFolderEntry {
 }
 
 export const CHART_MANIFEST: Record<string, ChartFolderEntry> = {
-  "High Light (feat. NAYUBI)": {
+  "Eternal World": {
+    "bpm": 148,
+    "tierPaths": {
+      "DIAMOND": "charts/Eternal World/Eternal World_4K_DIAMOND.osu",
+      "ETERNITY": "charts/Eternal World/Eternal World_4K_ETERNITY.osu",
+      "GOLD": "charts/Eternal World/Eternal World_4K_GOLD.osu",
+      "MITHRIL": "charts/Eternal World/Eternal World_4K_MITHRIL.osu"
+    }
+  },
+  "Fearless (feat. SON YUJIN)": {
+    "bpm": 185,
+    "tierPaths": {
+      "DIAMOND": "charts/Fearless (feat. SON YUJIN)/Fearless (feat. SON YUJIN)_4K_DIAMOND.osu",
+      "ETERNITY": "charts/Fearless (feat. SON YUJIN)/Fearless (feat. SON YUJIN)_4K_ETERNITY.osu",
+      "GOLD": "charts/Fearless (feat. SON YUJIN)/Fearless (feat. SON YUJIN)_4K_GOLD.osu",
+      "MITHRIL": "charts/Fearless (feat. SON YUJIN)/Fearless (feat. SON YUJIN)_4K_MITHRIL.osu"
+    }
+  },
+  "High Light (feat NAYUBI)": {
     "bpm": 125,
     "tierPaths": {
-      "DIAMOND": "charts/High Light (feat. NAYUBI)/High Light (feat. NAYUBI)_4K_DIAMOND.osu",
-      "ETERNITY": "charts/High Light (feat. NAYUBI)/High Light (feat. NAYUBI)_4K_ETERNITY.osu",
-      "GOLD": "charts/High Light (feat. NAYUBI)/High Light (feat. NAYUBI)_4K_GOLD.osu",
-      "MITHRIL": "charts/High Light (feat. NAYUBI)/High Light (feat. NAYUBI)_4K_MITHRIL.osu"
+      "DIAMOND": "charts/High Light (feat NAYUBI)/High Light (feat NAYUBI)_4K_DIAMOND.osu",
+      "ETERNITY": "charts/High Light (feat NAYUBI)/High Light (feat NAYUBI)_4K_ETERNITY.osu",
+      "GOLD": "charts/High Light (feat NAYUBI)/High Light (feat NAYUBI)_4K_GOLD.osu",
+      "MITHRIL": "charts/High Light (feat NAYUBI)/High Light (feat NAYUBI)_4K_MITHRIL.osu"
     }
   },
   "Knights of the Dawn (feat. 최윤나)": {
-    "bpm": 205,
+    "bpm": 204,
     "tierPaths": {
       "DIAMOND": "charts/Knights of the Dawn (feat. 최윤나)/Knights of the Dawn (feat. 최윤나)_4K_DIAMOND.osu",
       "ETERNITY": "charts/Knights of the Dawn (feat. 최윤나)/Knights of the Dawn (feat. 최윤나)_4K_ETERNITY.osu",
       "GOLD": "charts/Knights of the Dawn (feat. 최윤나)/Knights of the Dawn (feat. 최윤나)_4K_GOLD.osu",
       "MITHRIL": "charts/Knights of the Dawn (feat. 최윤나)/Knights of the Dawn (feat. 최윤나)_4K_MITHRIL.osu"
+    }
+  },
+  "Lumia Overture (with 오블리주 앙상블)": {
+    "bpm": 176,
+    "tierPaths": {
+      "DIAMOND": "charts/Lumia Overture (with 오블리주 앙상블)/Lumia Overture (with 오블리주 앙상블)_4K_DIAMOND.osu",
+      "ETERNITY": "charts/Lumia Overture (with 오블리주 앙상블)/Lumia Overture (with 오블리주 앙상블)_4K_ETERNITY.osu",
+      "GOLD": "charts/Lumia Overture (with 오블리주 앙상블)/Lumia Overture (with 오블리주 앙상블)_4K_GOLD.osu",
+      "MITHRIL": "charts/Lumia Overture (with 오블리주 앙상블)/Lumia Overture (with 오블리주 앙상블)_4K_MITHRIL.osu"
     }
   },
   "Red Heart (feat. NAYUBI)": {
@@ -34,13 +61,13 @@ export const CHART_MANIFEST: Record<string, ChartFolderEntry> = {
       "MITHRIL": "charts/Red Heart (feat. NAYUBI)/Red Heart (feat. NAYUBI)_4K_MITHRIL.osu"
     }
   },
-  "sachul": {
-    "bpm": 148,
+  "Summertime (feat. NC-A)": {
+    "bpm": 154,
     "tierPaths": {
-      "GOLD": "charts/sachul/Easy/beatmap4711a3da4c58402ab54f12885a512df0.osu",
-      "MITHRIL": "charts/sachul/Hard/beatmap5e7141c86e6e4f6fa533de4504d87515.osu",
-      "DIAMOND": "charts/sachul/Medium/beatmapf819a74fddc64e1dafcdd51631d0e236.osu",
-      "ETERNITY": "charts/sachul/VeryHard/beatmapd91b18145bef4875b01aa809be82fc1c.osu"
+      "DIAMOND": "charts/Summertime (feat. NC-A)/Summertime (feat. NC-A)_4K_DIAMOND.osu",
+      "ETERNITY": "charts/Summertime (feat. NC-A)/Summertime (feat. NC-A)_4K_ETERNITY.osu",
+      "GOLD": "charts/Summertime (feat. NC-A)/Summertime (feat. NC-A)_4K_GOLD.osu",
+      "MITHRIL": "charts/Summertime (feat. NC-A)/Summertime (feat. NC-A)_4K_MITHRIL.osu"
     }
   },
   "Sweet Salty (feat. 김아름)": {
@@ -50,6 +77,24 @@ export const CHART_MANIFEST: Record<string, ChartFolderEntry> = {
       "ETERNITY": "charts/Sweet Salty (feat. 김아름)/Sweet Salty (feat. 김아름)_4K_ETERNITY.osu",
       "GOLD": "charts/Sweet Salty (feat. 김아름)/Sweet Salty (feat. 김아름)_4K_GOLD.osu",
       "MITHRIL": "charts/Sweet Salty (feat. 김아름)/Sweet Salty (feat. 김아름)_4K_MITHRIL.osu"
+    }
+  },
+  "The Instinct": {
+    "bpm": 160,
+    "tierPaths": {
+      "DIAMOND": "charts/The Instinct/The Instinct_4K_DIAMOND.osu",
+      "ETERNITY": "charts/The Instinct/The Instinct_4K_ETERNITY.osu",
+      "GOLD": "charts/The Instinct/The Instinct_4K_GOLD.osu",
+      "MITHRIL": "charts/The Instinct/The Instinct_4K_MITHRIL.osu"
+    }
+  },
+  "流星-Shooting-Star": {
+    "bpm": 180,
+    "tierPaths": {
+      "DIAMOND": "charts/流星-Shooting-Star/流星-Shooting-Star_4K_DIAMOND.osu",
+      "ETERNITY": "charts/流星-Shooting-Star/流星-Shooting-Star_4K_ETERNITY.osu",
+      "GOLD": "charts/流星-Shooting-Star/流星-Shooting-Star_4K_GOLD.osu",
+      "MITHRIL": "charts/流星-Shooting-Star/流星-Shooting-Star_4K_MITHRIL.osu"
     }
   },
   "골든 윌로우 (feat. 마유무라 치아키)": {
@@ -62,12 +107,345 @@ export const CHART_MANIFEST: Record<string, ChartFolderEntry> = {
     }
   },
   "골든 윌로우 (feat. 별은)": {
-    "bpm": 140,
+    "bpm": 141,
     "tierPaths": {
       "DIAMOND": "charts/골든 윌로우 (feat. 별은)/골든 윌로우 (feat. 별은)_4K_DIAMOND.osu",
       "ETERNITY": "charts/골든 윌로우 (feat. 별은)/골든 윌로우 (feat. 별은)_4K_ETERNITY.osu",
       "GOLD": "charts/골든 윌로우 (feat. 별은)/골든 윌로우 (feat. 별은)_4K_GOLD.osu",
       "MITHRIL": "charts/골든 윌로우 (feat. 별은)/골든 윌로우 (feat. 별은)_4K_MITHRIL.osu"
+    }
+  },
+  "불꽃 (feat. 아오쿠모 린 하나코 나나)": {
+    "bpm": 189,
+    "tierPaths": {
+      "DIAMOND": "charts/불꽃 (feat. 아오쿠모 린 하나코 나나)/불꽃 (feat. 아오쿠모 린 하나코 나나)_4K_DIAMOND.osu",
+      "ETERNITY": "charts/불꽃 (feat. 아오쿠모 린 하나코 나나)/불꽃 (feat. 아오쿠모 린 하나코 나나)_4K_ETERNITY.osu",
+      "GOLD": "charts/불꽃 (feat. 아오쿠모 린 하나코 나나)/불꽃 (feat. 아오쿠모 린 하나코 나나)_4K_GOLD.osu",
+      "MITHRIL": "charts/불꽃 (feat. 아오쿠모 린 하나코 나나)/불꽃 (feat. 아오쿠모 린 하나코 나나)_4K_MITHRIL.osu"
+    }
+  },
+  "섬트릭스 - Thinking Is Done [헌트릭스 - How It_s Done] _ 이터널 리턴": {
+    "bpm": 160,
+    "tierPaths": {
+      "DIAMOND": "charts/섬트릭스 - Thinking Is Done [헌트릭스 - How It_s Done] _ 이터널 리턴/섬트릭스 - Thinking Is Done [헌트릭스 - How It_s Done] _ 이터널 리턴_4K_DIAMOND.osu",
+      "ETERNITY": "charts/섬트릭스 - Thinking Is Done [헌트릭스 - How It_s Done] _ 이터널 리턴/섬트릭스 - Thinking Is Done [헌트릭스 - How It_s Done] _ 이터널 리턴_4K_ETERNITY.osu",
+      "GOLD": "charts/섬트릭스 - Thinking Is Done [헌트릭스 - How It_s Done] _ 이터널 리턴/섬트릭스 - Thinking Is Done [헌트릭스 - How It_s Done] _ 이터널 리턴_4K_GOLD.osu",
+      "MITHRIL": "charts/섬트릭스 - Thinking Is Done [헌트릭스 - How It_s Done] _ 이터널 리턴/섬트릭스 - Thinking Is Done [헌트릭스 - How It_s Done] _ 이터널 리턴_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 200만 사주면": {
+    "bpm": 170,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 200만 사주면/이터널 리턴 - 200만 사주면_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 200만 사주면/이터널 리턴 - 200만 사주면_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 200만 사주면/이터널 리턴 - 200만 사주면_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 200만 사주면/이터널 리턴 - 200만 사주면_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 근딜은 Thrill, Shock, Suspense [명탐정 코난 4기 OP]": {
+    "bpm": 135,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 근딜은 Thrill, Shock, Suspense [명탐정 코난 4기 OP]/이터널 리턴 - 근딜은 Thrill, Shock, Suspense [명탐정 코난 4기 OP]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 근딜은 Thrill, Shock, Suspense [명탐정 코난 4기 OP]/이터널 리턴 - 근딜은 Thrill, Shock, Suspense [명탐정 코난 4기 OP]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 근딜은 Thrill, Shock, Suspense [명탐정 코난 4기 OP]/이터널 리턴 - 근딜은 Thrill, Shock, Suspense [명탐정 코난 4기 OP]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 근딜은 Thrill, Shock, Suspense [명탐정 코난 4기 OP]/이터널 리턴 - 근딜은 Thrill, Shock, Suspense [명탐정 코난 4기 OP]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 꿈꾸던 스킨을 받았나요_ (원곡 _ 꿈꾸던 어른이 되었나요_)": {
+    "bpm": 70,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 꿈꾸던 스킨을 받았나요_ (원곡 _ 꿈꾸던 어른이 되었나요_)/이터널 리턴 - 꿈꾸던 스킨을 받았나요_ (원곡 _ 꿈꾸던 어른이 되었나요_)_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 꿈꾸던 스킨을 받았나요_ (원곡 _ 꿈꾸던 어른이 되었나요_)/이터널 리턴 - 꿈꾸던 스킨을 받았나요_ (원곡 _ 꿈꾸던 어른이 되었나요_)_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 꿈꾸던 스킨을 받았나요_ (원곡 _ 꿈꾸던 어른이 되었나요_)/이터널 리턴 - 꿈꾸던 스킨을 받았나요_ (원곡 _ 꿈꾸던 어른이 되었나요_)_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 꿈꾸던 스킨을 받았나요_ (원곡 _ 꿈꾸던 어른이 되었나요_)/이터널 리턴 - 꿈꾸던 스킨을 받았나요_ (원곡 _ 꿈꾸던 어른이 되었나요_)_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 널 릴에 데려다줄게 [사이버펑크 엣지러너 OST]": {
+    "bpm": 125,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 널 릴에 데려다줄게 [사이버펑크 엣지러너 OST]/이터널 리턴 - 널 릴에 데려다줄게 [사이버펑크 엣지러너 OST]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 널 릴에 데려다줄게 [사이버펑크 엣지러너 OST]/이터널 리턴 - 널 릴에 데려다줄게 [사이버펑크 엣지러너 OST]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 널 릴에 데려다줄게 [사이버펑크 엣지러너 OST]/이터널 리턴 - 널 릴에 데려다줄게 [사이버펑크 엣지러너 OST]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 널 릴에 데려다줄게 [사이버펑크 엣지러너 OST]/이터널 리턴 - 널 릴에 데려다줄게 [사이버펑크 엣지러너 OST]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 다음판ㅣ머쉬베놈 - 돌림판 (feat. 신빠람 이박사)": {
+    "bpm": 160,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 다음판ㅣ머쉬베놈 - 돌림판 (feat. 신빠람 이박사)/이터널 리턴 - 다음판ㅣ머쉬베놈 - 돌림판 (feat. 신빠람 이박사)_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 다음판ㅣ머쉬베놈 - 돌림판 (feat. 신빠람 이박사)/이터널 리턴 - 다음판ㅣ머쉬베놈 - 돌림판 (feat. 신빠람 이박사)_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 다음판ㅣ머쉬베놈 - 돌림판 (feat. 신빠람 이박사)/이터널 리턴 - 다음판ㅣ머쉬베놈 - 돌림판 (feat. 신빠람 이박사)_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 다음판ㅣ머쉬베놈 - 돌림판 (feat. 신빠람 이박사)/이터널 리턴 - 다음판ㅣ머쉬베놈 - 돌림판 (feat. 신빠람 이박사)_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 당장 큐 돌려!": {
+    "bpm": 98,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 당장 큐 돌려!/이터널 리턴 - 당장 큐 돌려!_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 당장 큐 돌려!/이터널 리턴 - 당장 큐 돌려!_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 당장 큐 돌려!/이터널 리턴 - 당장 큐 돌려!_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 당장 큐 돌려!/이터널 리턴 - 당장 큐 돌려!_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 대꼴바지 [싸이 - 나팔바지]": {
+    "bpm": 127,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 대꼴바지 [싸이 - 나팔바지]/이터널 리턴 - 대꼴바지 [싸이 - 나팔바지]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 대꼴바지 [싸이 - 나팔바지]/이터널 리턴 - 대꼴바지 [싸이 - 나팔바지]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 대꼴바지 [싸이 - 나팔바지]/이터널 리턴 - 대꼴바지 [싸이 - 나팔바지]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 대꼴바지 [싸이 - 나팔바지]/이터널 리턴 - 대꼴바지 [싸이 - 나팔바지]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 딜을 하지 못하는 원딜, 지켜주지 못하는 근딜": {
+    "bpm": 87,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 딜을 하지 못하는 원딜, 지켜주지 못하는 근딜/이터널 리턴 - 딜을 하지 못하는 원딜, 지켜주지 못하는 근딜_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 딜을 하지 못하는 원딜, 지켜주지 못하는 근딜/이터널 리턴 - 딜을 하지 못하는 원딜, 지켜주지 못하는 근딜_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 딜을 하지 못하는 원딜, 지켜주지 못하는 근딜/이터널 리턴 - 딜을 하지 못하는 원딜, 지켜주지 못하는 근딜_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 딜을 하지 못하는 원딜, 지켜주지 못하는 근딜/이터널 리턴 - 딜을 하지 못하는 원딜, 지켜주지 못하는 근딜_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 리오는 안돼": {
+    "bpm": 155,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 리오는 안돼/이터널 리턴 - 리오는 안돼_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 리오는 안돼/이터널 리턴 - 리오는 안돼_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 리오는 안돼/이터널 리턴 - 리오는 안돼_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 리오는 안돼/이터널 리턴 - 리오는 안돼_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 머리 박는 팀들 속에서 네 버스향이 느껴진거야": {
+    "bpm": 100,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 머리 박는 팀들 속에서 네 버스향이 느껴진거야/이터널 리턴 - 머리 박는 팀들 속에서 네 버스향이 느껴진거야_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 머리 박는 팀들 속에서 네 버스향이 느껴진거야/이터널 리턴 - 머리 박는 팀들 속에서 네 버스향이 느껴진거야_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 머리 박는 팀들 속에서 네 버스향이 느껴진거야/이터널 리턴 - 머리 박는 팀들 속에서 네 버스향이 느껴진거야_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 머리 박는 팀들 속에서 네 버스향이 느껴진거야/이터널 리턴 - 머리 박는 팀들 속에서 네 버스향이 느껴진거야_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 미스릴 날라리 [처진 달팽이 - 압구정 날라리]": {
+    "bpm": 124,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 미스릴 날라리 [처진 달팽이 - 압구정 날라리]/이터널 리턴 - 미스릴 날라리 [처진 달팽이 - 압구정 날라리]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 미스릴 날라리 [처진 달팽이 - 압구정 날라리]/이터널 리턴 - 미스릴 날라리 [처진 달팽이 - 압구정 날라리]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 미스릴 날라리 [처진 달팽이 - 압구정 날라리]/이터널 리턴 - 미스릴 날라리 [처진 달팽이 - 압구정 날라리]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 미스릴 날라리 [처진 달팽이 - 압구정 날라리]/이터널 리턴 - 미스릴 날라리 [처진 달팽이 - 압구정 날라리]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 박으러 달리다 [이적 - 하늘을 달리다]": {
+    "bpm": 118,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 박으러 달리다 [이적 - 하늘을 달리다]/이터널 리턴 - 박으러 달리다 [이적 - 하늘을 달리다]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 박으러 달리다 [이적 - 하늘을 달리다]/이터널 리턴 - 박으러 달리다 [이적 - 하늘을 달리다]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 박으러 달리다 [이적 - 하늘을 달리다]/이터널 리턴 - 박으러 달리다 [이적 - 하늘을 달리다]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 박으러 달리다 [이적 - 하늘을 달리다]/이터널 리턴 - 박으러 달리다 [이적 - 하늘을 달리다]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 붉은 머리 [빅뱅 - 붉은 노을]": {
+    "bpm": 125,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 붉은 머리 [빅뱅 - 붉은 노을]/이터널 리턴 - 붉은 머리 [빅뱅 - 붉은 노을]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 붉은 머리 [빅뱅 - 붉은 노을]/이터널 리턴 - 붉은 머리 [빅뱅 - 붉은 노을]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 붉은 머리 [빅뱅 - 붉은 노을]/이터널 리턴 - 붉은 머리 [빅뱅 - 붉은 노을]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 붉은 머리 [빅뱅 - 붉은 노을]/이터널 리턴 - 붉은 머리 [빅뱅 - 붉은 노을]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 빙고 [거북이 - 빙고]": {
+    "bpm": 135,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 빙고 [거북이 - 빙고]/이터널 리턴 - 빙고 [거북이 - 빙고]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 빙고 [거북이 - 빙고]/이터널 리턴 - 빙고 [거북이 - 빙고]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 빙고 [거북이 - 빙고]/이터널 리턴 - 빙고 [거북이 - 빙고]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 빙고 [거북이 - 빙고]/이터널 리턴 - 빙고 [거북이 - 빙고]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 사출 IS OUT _ 체인소맨 레제편 OST": {
+    "bpm": 135,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 사출 IS OUT _ 체인소맨 레제편 OST/이터널 리턴 - 사출 IS OUT _ 체인소맨 레제편 OST_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 사출 IS OUT _ 체인소맨 레제편 OST/이터널 리턴 - 사출 IS OUT _ 체인소맨 레제편 OST_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 사출 IS OUT _ 체인소맨 레제편 OST/이터널 리턴 - 사출 IS OUT _ 체인소맨 레제편 OST_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 사출 IS OUT _ 체인소맨 레제편 OST/이터널 리턴 - 사출 IS OUT _ 체인소맨 레제편 OST_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]": {
+    "bpm": 147,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]/이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]/이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]/이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]/이터널 리턴 - 사출사출 댄스 [네 기꺼이 _ はいよろこんで]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 솔로로 행진곡 [개구리 중사 케로로 OST]": {
+    "bpm": 140,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 솔로로 행진곡 [개구리 중사 케로로 OST]/이터널 리턴 - 솔로로 행진곡 [개구리 중사 케로로 OST]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 솔로로 행진곡 [개구리 중사 케로로 OST]/이터널 리턴 - 솔로로 행진곡 [개구리 중사 케로로 OST]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 솔로로 행진곡 [개구리 중사 케로로 OST]/이터널 리턴 - 솔로로 행진곡 [개구리 중사 케로로 OST]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 솔로로 행진곡 [개구리 중사 케로로 OST]/이터널 리턴 - 솔로로 행진곡 [개구리 중사 케로로 OST]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 싸구려 부거 [장기하 - 싸구려 커피]": {
+    "bpm": 124,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 싸구려 부거 [장기하 - 싸구려 커피]/이터널 리턴 - 싸구려 부거 [장기하 - 싸구려 커피]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 싸구려 부거 [장기하 - 싸구려 커피]/이터널 리턴 - 싸구려 부거 [장기하 - 싸구려 커피]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 싸구려 부거 [장기하 - 싸구려 커피]/이터널 리턴 - 싸구려 부거 [장기하 - 싸구려 커피]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 싸구려 부거 [장기하 - 싸구려 커피]/이터널 리턴 - 싸구려 부거 [장기하 - 싸구려 커피]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 억탱일레븐 [썬더일레븐 OST]": {
+    "bpm": 140,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 억탱일레븐 [썬더일레븐 OST]/이터널 리턴 - 억탱일레븐 [썬더일레븐 OST]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 억탱일레븐 [썬더일레븐 OST]/이터널 리턴 - 억탱일레븐 [썬더일레븐 OST]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 억탱일레븐 [썬더일레븐 OST]/이터널 리턴 - 억탱일레븐 [썬더일레븐 OST]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 억탱일레븐 [썬더일레븐 OST]/이터널 리턴 - 억탱일레븐 [썬더일레븐 OST]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 유키왕 [유희왕 1기 OST]": {
+    "bpm": 91,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 유키왕 [유희왕 1기 OST]/이터널 리턴 - 유키왕 [유희왕 1기 OST]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 유키왕 [유희왕 1기 OST]/이터널 리턴 - 유키왕 [유희왕 1기 OST]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 유키왕 [유희왕 1기 OST]/이터널 리턴 - 유키왕 [유희왕 1기 OST]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 유키왕 [유희왕 1기 OST]/이터널 리턴 - 유키왕 [유희왕 1기 OST]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 이리 고무신 [검정고무신 OST]": {
+    "bpm": 160,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 이리 고무신 [검정고무신 OST]/이터널 리턴 - 이리 고무신 [검정고무신 OST]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 이리 고무신 [검정고무신 OST]/이터널 리턴 - 이리 고무신 [검정고무신 OST]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 이리 고무신 [검정고무신 OST]/이터널 리턴 - 이리 고무신 [검정고무신 OST]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 이리 고무신 [검정고무신 OST]/이터널 리턴 - 이리 고무신 [검정고무신 OST]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 이주 동안": {
+    "bpm": 200,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 이주 동안/이터널 리턴 - 이주 동안_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 이주 동안/이터널 리턴 - 이주 동안_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 이주 동안/이터널 리턴 - 이주 동안_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 이주 동안/이터널 리턴 - 이주 동안_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 이터점프 [마미손 - 소년점프]": {
+    "bpm": 150,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 이터점프 [마미손 - 소년점프]/이터널 리턴 - 이터점프 [마미손 - 소년점프]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 이터점프 [마미손 - 소년점프]/이터널 리턴 - 이터점프 [마미손 - 소년점프]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 이터점프 [마미손 - 소년점프]/이터널 리턴 - 이터점프 [마미손 - 소년점프]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 이터점프 [마미손 - 소년점프]/이터널 리턴 - 이터점프 [마미손 - 소년점프]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 이판 안돼 [울면 안돼]": {
+    "bpm": 136,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 이판 안돼 [울면 안돼]/이터널 리턴 - 이판 안돼 [울면 안돼]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 이판 안돼 [울면 안돼]/이터널 리턴 - 이판 안돼 [울면 안돼]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 이판 안돼 [울면 안돼]/이터널 리턴 - 이판 안돼 [울면 안돼]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 이판 안돼 [울면 안돼]/이터널 리턴 - 이판 안돼 [울면 안돼]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 잔혹한 근숭의 테제 [에반게리온 - 잔혹한 천사의 테제]": {
+    "bpm": 68,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 잔혹한 근숭의 테제 [에반게리온 - 잔혹한 천사의 테제]/이터널 리턴 - 잔혹한 근숭의 테제 [에반게리온 - 잔혹한 천사의 테제]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 잔혹한 근숭의 테제 [에반게리온 - 잔혹한 천사의 테제]/이터널 리턴 - 잔혹한 근숭의 테제 [에반게리온 - 잔혹한 천사의 테제]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 잔혹한 근숭의 테제 [에반게리온 - 잔혹한 천사의 테제]/이터널 리턴 - 잔혹한 근숭의 테제 [에반게리온 - 잔혹한 천사의 테제]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 잔혹한 근숭의 테제 [에반게리온 - 잔혹한 천사의 테제]/이터널 리턴 - 잔혹한 근숭의 테제 [에반게리온 - 잔혹한 천사의 테제]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 짐덩이 [하현우 - 돌덩이]": {
+    "bpm": 128,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 짐덩이 [하현우 - 돌덩이]/이터널 리턴 - 짐덩이 [하현우 - 돌덩이]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 짐덩이 [하현우 - 돌덩이]/이터널 리턴 - 짐덩이 [하현우 - 돌덩이]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 짐덩이 [하현우 - 돌덩이]/이터널 리턴 - 짐덩이 [하현우 - 돌덩이]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 짐덩이 [하현우 - 돌덩이]/이터널 리턴 - 짐덩이 [하현우 - 돌덩이]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 청소기 [거북이 - 비행기]": {
+    "bpm": 120,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 청소기 [거북이 - 비행기]/이터널 리턴 - 청소기 [거북이 - 비행기]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 청소기 [거북이 - 비행기]/이터널 리턴 - 청소기 [거북이 - 비행기]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 청소기 [거북이 - 비행기]/이터널 리턴 - 청소기 [거북이 - 비행기]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 청소기 [거북이 - 비행기]/이터널 리턴 - 청소기 [거북이 - 비행기]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 크레딧 [GD - 크레용]": {
+    "bpm": 132,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 크레딧 [GD - 크레용]/이터널 리턴 - 크레딧 [GD - 크레용]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 크레딧 [GD - 크레용]/이터널 리턴 - 크레딧 [GD - 크레용]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 크레딧 [GD - 크레용]/이터널 리턴 - 크레딧 [GD - 크레용]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 크레딧 [GD - 크레용]/이터널 리턴 - 크레딧 [GD - 크레용]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 템 좀 사줘": {
+    "bpm": 194,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 템 좀 사줘/이터널 리턴 - 템 좀 사줘_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 템 좀 사줘/이터널 리턴 - 템 좀 사줘_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 템 좀 사줘/이터널 리턴 - 템 좀 사줘_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 템 좀 사줘/이터널 리턴 - 템 좀 사줘_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 톤얀갱 [비비 - 밤양갱]": {
+    "bpm": 178,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 톤얀갱 [비비 - 밤양갱]/이터널 리턴 - 톤얀갱 [비비 - 밤양갱]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 톤얀갱 [비비 - 밤양갱]/이터널 리턴 - 톤얀갱 [비비 - 밤양갱]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 톤얀갱 [비비 - 밤양갱]/이터널 리턴 - 톤얀갱 [비비 - 밤양갱]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 톤얀갱 [비비 - 밤양갱]/이터널 리턴 - 톤얀갱 [비비 - 밤양갱]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 투지 [나루토 3기 OP]": {
+    "bpm": 179,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 투지 [나루토 3기 OP]/이터널 리턴 - 투지 [나루토 3기 OP]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 투지 [나루토 3기 OP]/이터널 리턴 - 투지 [나루토 3기 OP]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 투지 [나루토 3기 OP]/이터널 리턴 - 투지 [나루토 3기 OP]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 투지 [나루토 3기 OP]/이터널 리턴 - 투지 [나루토 3기 OP]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 하급딜 [빅뱅 - 맨정신]": {
+    "bpm": 130,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 하급딜 [빅뱅 - 맨정신]/이터널 리턴 - 하급딜 [빅뱅 - 맨정신]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 하급딜 [빅뱅 - 맨정신]/이터널 리턴 - 하급딜 [빅뱅 - 맨정신]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 하급딜 [빅뱅 - 맨정신]/이터널 리턴 - 하급딜 [빅뱅 - 맨정신]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 하급딜 [빅뱅 - 맨정신]/이터널 리턴 - 하급딜 [빅뱅 - 맨정신]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 혀누는 강쥐": {
+    "bpm": 141,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 혀누는 강쥐/이터널 리턴 - 혀누는 강쥐_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 혀누는 강쥐/이터널 리턴 - 혀누는 강쥐_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 혀누는 강쥐/이터널 리턴 - 혀누는 강쥐_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 혀누는 강쥐/이터널 리턴 - 혀누는 강쥐_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 흔들어 주세요 [철싸 - 흔들어 주세요]": {
+    "bpm": 60,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 흔들어 주세요 [철싸 - 흔들어 주세요]/이터널 리턴 - 흔들어 주세요 [철싸 - 흔들어 주세요]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 흔들어 주세요 [철싸 - 흔들어 주세요]/이터널 리턴 - 흔들어 주세요 [철싸 - 흔들어 주세요]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 흔들어 주세요 [철싸 - 흔들어 주세요]/이터널 리턴 - 흔들어 주세요 [철싸 - 흔들어 주세요]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 흔들어 주세요 [철싸 - 흔들어 주세요]/이터널 리턴 - 흔들어 주세요 [철싸 - 흔들어 주세요]_4K_MITHRIL.osu"
+    }
+  },
+  "이터널 리턴 - 히르 [노라조 - 카레]": {
+    "bpm": 162,
+    "tierPaths": {
+      "DIAMOND": "charts/이터널 리턴 - 히르 [노라조 - 카레]/이터널 리턴 - 히르 [노라조 - 카레]_4K_DIAMOND.osu",
+      "ETERNITY": "charts/이터널 리턴 - 히르 [노라조 - 카레]/이터널 리턴 - 히르 [노라조 - 카레]_4K_ETERNITY.osu",
+      "GOLD": "charts/이터널 리턴 - 히르 [노라조 - 카레]/이터널 리턴 - 히르 [노라조 - 카레]_4K_GOLD.osu",
+      "MITHRIL": "charts/이터널 리턴 - 히르 [노라조 - 카레]/이터널 리턴 - 히르 [노라조 - 카레]_4K_MITHRIL.osu"
     }
   }
 };

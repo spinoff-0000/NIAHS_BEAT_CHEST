@@ -218,7 +218,13 @@ export const RhythmCanvas = memo(function RhythmCanvas({
     let smoothedDriftMs = 0;
     let lastHudEmitTs = 0;
     let ytStartedPlayback = false;
+    let inLeadIn = false;
+    let leadInDone = false;
     let finishTriggeredAtMs: number | null = null;
+    const firstNoteTimeMs = runtimeNotes[0]?.time ?? Infinity;
+    const isTouchMobile =
+      typeof navigator !== 'undefined' &&
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
     synthMusic.reset();
     synthMusic.setVolume(settingsRef.current.sfxVolume);
@@ -410,8 +416,38 @@ export const RhythmCanvas = memo(function RhythmCanvas({
       const dt = isYoutubeMode ? rawDt : Math.min(80, rawDt);
 
       const ytEndedAfterStart = isYoutubeMode && ytStartedPlayback && ytStatusRef.current === 'ended';
+
+      // If a chart's first note starts before notes can fall from the top of the lane,
+      // run a smooth pre-roll lead-in on desktop before starting the YouTube video at 0.0s.
+      if (
+        isYoutubeMode &&
+        !isTouchMobile &&
+        !ytStartedPlayback &&
+        !inLeadIn &&
+        !leadInDone &&
+        isStartedRef.current &&
+        !isPausedRef.current &&
+        ytStatusRef.current === 'playing' &&
+        ytCtrlRef.current
+      ) {
+        const pxPerMsCheck = 0.24 * settingsRef.current.scrollSpeed;
+        const judgeYCheck = (targets[0]?.canvas.height ?? 640) - 88;
+        const travelMs = judgeYCheck / Math.max(0.05, pxPerMsCheck);
+        const ytNowMs = (ytCtrlRef.current.getCurrentTime() ?? 0) * 1000;
+        if (ytNowMs < 500 && firstNoteTimeMs < travelMs) {
+          const neededLeadInMs = Math.min(2400, Math.max(600, Math.ceil(travelMs - firstNoteTimeMs + 320)));
+          songClockMs = -neededLeadInMs;
+          inLeadIn = true;
+          ytCtrlRef.current.pause();
+          ytCtrlRef.current.seekTo(0);
+        } else {
+          leadInDone = true;
+        }
+      }
+
       const ytReadyToAdvance =
         !isYoutubeMode ||
+        inLeadIn ||
         ytEndedAfterStart ||
         ytStatusRef.current === 'playing';
 
@@ -419,14 +455,22 @@ export const RhythmCanvas = memo(function RhythmCanvas({
 
       if (running) {
         if (isYoutubeMode) {
-          if (!ytStartedPlayback) {
+          if (inLeadIn) {
+            songClockMs += dt;
+            if (songClockMs >= 0) {
+              inLeadIn = false;
+              leadInDone = true;
+              ytStartedPlayback = true;
+              ytCtrlRef.current?.play();
+            }
+          } else if (!ytStartedPlayback) {
             songClockMs = (ytCtrlRef.current?.getCurrentTime() ?? 0) * 1000;
             ytStartedPlayback = true;
           } else {
             songClockMs += dt;
           }
           // Smoothed drift correction every 180ms to stay locked with YouTube even after lag spikes
-          if (!ytEndedAfterStart && ytCtrlRef.current && nowPerf - lastYtSyncCheckTs > 180) {
+          if (!inLeadIn && !ytEndedAfterStart && ytCtrlRef.current && nowPerf - lastYtSyncCheckTs > 180) {
             lastYtSyncCheckTs = nowPerf;
             const ytMs = ytCtrlRef.current.getCurrentTime() * 1000;
             const drift = ytMs - songClockMs;
@@ -614,8 +658,8 @@ export const RhythmCanvas = memo(function RhythmCanvas({
           }
         }
 
-        // Notes (render upcoming notes from songClockMs=0 even while waiting for YouTube playback, and scroll once playing)
-        {
+        // Notes (draw during lead-in and active playback so notes always fall from the top of the lane)
+        if (!isYoutubeMode || ytStartedPlayback || inLeadIn) {
           const maxFutureTime = effectiveTime + (judgeY + 60) / pxPerMs;
           for (let idx = firstActiveIdx; idx < runtimeNotes.length; idx++) {
             const n = runtimeNotes[idx];
@@ -657,8 +701,9 @@ export const RhythmCanvas = memo(function RhythmCanvas({
             }
           }
         }
-        if (isYoutubeMode && !ytStartedPlayback && laneStart === 0) {
+        if (isYoutubeMode && !ytStartedPlayback && !inLeadIn && laneStart === 0) {
           const pulse = 0.76 + Math.sin(nowPerf * 0.005) * 0.24;
+          const isLoading = ytStatusRef.current === 'loading' || ytStatusRef.current === 'buffering';
           ctx.save();
           ctx.fillStyle = 'rgba(10, 6, 20, 0.56)';
           ctx.fillRect(0, judgeY - 190, width, 92);
@@ -667,11 +712,17 @@ export const RhythmCanvas = memo(function RhythmCanvas({
           ctx.font = '800 18px "Noto Sans KR", "Chakra Petch", sans-serif';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('영상을 재생하여 시작', width / 2, judgeY - 154);
+          ctx.fillText(isLoading ? '영상 준비 중...' : '영상을 재생하여 시작', width / 2, judgeY - 154);
           ctx.globalAlpha = 0.88;
           ctx.fillStyle = '#f6f1ff';
           ctx.font = '500 12px "Noto Sans KR", sans-serif';
-          ctx.fillText('유튜브 플레이어의 재생 버튼을 누르면 채보가 시작됩니다', width / 2, judgeY - 124);
+          ctx.fillText(
+            isLoading
+              ? '유튜브 영상이 로드되면 자동으로 시작됩니다'
+              : '유튜브 플레이어의 재생 버튼을 누르면 채보가 시작됩니다',
+            width / 2,
+            judgeY - 124,
+          );
           ctx.restore();
         }
 
